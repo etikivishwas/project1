@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   FiCheckCircle,
+  FiChevronLeft,
   FiChevronRight,
   FiClock,
   FiHeart,
@@ -42,13 +43,18 @@ const categories = [
   { id: 5, name: "Carpentry", image: "/icons/carpentry.png" },
   { id: 6, name: "Moving", image: "/icons/moving.png" },
   { id: 7, name: "HVAC", image: "/icons/hvac.png" },
-  { id: 8, name: "More", image: "/icons/more.png" },
+  { id: 8, name: "Painting", image: "/icons/painting.png" },
+  { id: 9, name: "Pest Control", image: "/icons/pest-control.png", },
+  { id: 10, name: "Appliance Repair", image: "/icons/appliance-repair.png", },
+  { id: 11, name: "Home Spa", image: "/icons/home-spa.png", },
+  { id: 12, name: "More", image: "/icons/more.png", },
 ];
 
 const footerItems = [
   { label: "Home", path: "/userScreen", icon: FiHome },
   { label: "Search", path: "/vendorSearch", icon: FiSearch },
   { label: "History", path: "/userHistory", icon: FiClock },
+  { label: "Account", path: "/userProfile", icon: FiUser },
 ];
 
 const safeJson = async (response) => {
@@ -149,13 +155,54 @@ export default function UserScreen() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [searchHistory, setSearchHistory] = useState([]);
-const [searchHistoryLoading, setSearchHistoryLoading] = useState(false);
-const [searchHistoryOpen, setSearchHistoryOpen] =
-  useState(false);
+  const [searchHistoryLoading, setSearchHistoryLoading] = useState(false);
+  const [searchHistoryOpen, setSearchHistoryOpen] =
+    useState(false);
   const [activeCategory, setActiveCategory] = useState(null);
   const [savedVendorIds, setSavedVendorIds] = useState(new Set());
   const vendorsSectionRef = useRef(null);
   const searchHeroRef = useRef(null);
+  const categoryScrollRef =
+    useRef(null);
+
+  const [canScrollCategoriesLeft, setCanScrollCategoriesLeft] =
+    useState(false);
+
+  const [canScrollCategoriesRight, setCanScrollCategoriesRight] =
+    useState(true);
+
+  const openSavedProviders = (
+    event
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    setSearchHistoryOpen(false);
+
+    const token =
+      localStorage.getItem(
+        "accessToken"
+      ) ||
+      localStorage.getItem(
+        "token"
+      ) ||
+      localStorage.getItem(
+        "authToken"
+      ) ||
+      sessionStorage.getItem(
+        "accessToken"
+      ) ||
+      sessionStorage.getItem(
+        "token"
+      );
+
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    navigate("/savedProviders");
+  };
 
   // ---------------------------------------------------------
   // FETCH VENDORS
@@ -191,252 +238,252 @@ const [searchHistoryOpen, setSearchHistoryOpen] =
   };
 
   // ---------------------------------------------------------
-// GET USER LOCATION
-// ---------------------------------------------------------
+  // GET USER LOCATION
+  // ---------------------------------------------------------
 
-useEffect(() => {
-  // -------------------------------------------------------
-  // 1. Check whether the user is logged in
-  // -------------------------------------------------------
+  useEffect(() => {
+    // -------------------------------------------------------
+    // 1. Check whether the user is logged in
+    // -------------------------------------------------------
 
-  const token =
-    localStorage.getItem("token") ||
-    sessionStorage.getItem("token");
-
-  if (!token) {
-    console.log(
-      "No authentication token. Skipping location."
-    );
-
-    setUserLocation("Location unavailable");
-    return;
-  }
-
-  // -------------------------------------------------------
-  // 2. Prevent duplicate requests in React StrictMode
-  // -------------------------------------------------------
-
-  if (locationRequestRef.current) {
-    return;
-  }
-
-  locationRequestRef.current = true;
-
-  // -------------------------------------------------------
-  // 3. Check browser GPS support
-  // -------------------------------------------------------
-
-  if (!navigator.geolocation) {
-    console.log(
-      "Geolocation is not supported by this browser."
-    );
-
-    setUserLocation("Location unavailable");
-    return;
-  }
-
-  // -------------------------------------------------------
-  // 4. Load previously saved location first
-  // -------------------------------------------------------
-
-  const loadLocation = async () => {
-    try {
-      const savedResponse =
-        await getUserLocation();
-
-      const savedLocation =
-        savedResponse?.data?.data || null;
-
-      const savedName =
-        savedLocation?.location_name ||
-        savedLocation?.city ||
-        savedLocation?.address ||
-        null;
-
-      if (savedName) {
-        setUserLocation(savedName);
-      }
-
-    } catch (error) {
-      // 404 simply means the user has no saved
-      // location yet.
-
-      if (error?.response?.status !== 404) {
-        console.error(
-          "Could not load saved location:",
-          error
-        );
-      }
-    }
-
-    // -----------------------------------------------------
-    // 5. Get current GPS location
-    // -----------------------------------------------------
-
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const {
-          latitude,
-          longitude,
-        } = position.coords;
-
-        console.log(
-          "GPS:",
-          latitude,
-          longitude
-        );
-
-        try {
-          // -----------------------------------------------
-          // Send GPS to backend
-          //
-          // Backend decides whether it actually needs
-          // to reverse-geocode or simply return the
-          // existing saved location.
-          // -----------------------------------------------
-
-          const response =
-            await saveUserLocation(
-              latitude,
-              longitude
-            );
-
-          console.log(
-            "Location response:",
-            response.data
-          );
-
-          const savedLocation =
-            response?.data?.data || null;
-
-          const locationName =
-            savedLocation?.location_name ||
-            savedLocation?.locality ||
-            savedLocation?.suburb ||
-            savedLocation?.neighbourhood ||
-            savedLocation?.city ||
-            null;
-
-          if (locationName) {
-            setUserLocation(
-              locationName
-            );
-          }
-
-        } catch (error) {
-          console.error(
-            "Location save failed:",
-            error.response?.data ||
-              error.message
-          );
-
-          // Don't destroy an already displayed
-          // saved location if the new GPS request fails.
-        }
-      },
-
-      (error) => {
-        console.error(
-          "GPS error:",
-          error.code,
-          error.message
-        );
-
-        // If we already loaded a saved location,
-        // don't replace it with "Location unavailable".
-      },
-
-      {
-        enableHighAccuracy: true,
-
-        timeout: 15000,
-
-        // Browser can reuse a GPS result up to
-        // 5 minutes old.
-        maximumAge: 5 * 60 * 1000,
-      }
-    );
-  };
-
-  loadLocation();
-
-}, []);
-
-// ---------------------------------------------------------
-// FETCH RECENT SEARCHES
-// ---------------------------------------------------------
-
-useEffect(() => {
-  const fetchSearchHistory = async () => {
     const token =
       localStorage.getItem("token") ||
       sessionStorage.getItem("token");
 
     if (!token) {
+      console.log(
+        "No authentication token. Skipping location."
+      );
+
+      setUserLocation("Location unavailable");
       return;
     }
 
-    try {
-      setSearchHistoryLoading(true);
+    // -------------------------------------------------------
+    // 2. Prevent duplicate requests in React StrictMode
+    // -------------------------------------------------------
 
-      const response = await fetch(
-        `${API_URL}/api/search-history`,
-        {
-          headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
+    if (locationRequestRef.current) {
+      return;
+    }
+
+    locationRequestRef.current = true;
+
+    // -------------------------------------------------------
+    // 3. Check browser GPS support
+    // -------------------------------------------------------
+
+    if (!navigator.geolocation) {
+      console.log(
+        "Geolocation is not supported by this browser."
       );
 
-      const result = await safeJson(response);
+      setUserLocation("Location unavailable");
+      return;
+    }
 
-      if (!response.ok || !result.success) {
-        throw new Error(
-          result.message || "Failed to fetch search history."
-        );
+    // -------------------------------------------------------
+    // 4. Load previously saved location first
+    // -------------------------------------------------------
+
+    const loadLocation = async () => {
+      try {
+        const savedResponse =
+          await getUserLocation();
+
+        const savedLocation =
+          savedResponse?.data?.data || null;
+
+        const savedName =
+          savedLocation?.location_name ||
+          savedLocation?.city ||
+          savedLocation?.address ||
+          null;
+
+        if (savedName) {
+          setUserLocation(savedName);
+        }
+
+      } catch (error) {
+        // 404 simply means the user has no saved
+        // location yet.
+
+        if (error?.response?.status !== 404) {
+          console.error(
+            "Could not load saved location:",
+            error
+          );
+        }
       }
 
-      setSearchHistory(
-        Array.isArray(result.data)
-          ? result.data.slice(0, 3)
-          : []
+      // -----------------------------------------------------
+      // 5. Get current GPS location
+      // -----------------------------------------------------
+
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const {
+            latitude,
+            longitude,
+          } = position.coords;
+
+          console.log(
+            "GPS:",
+            latitude,
+            longitude
+          );
+
+          try {
+            // -----------------------------------------------
+            // Send GPS to backend
+            //
+            // Backend decides whether it actually needs
+            // to reverse-geocode or simply return the
+            // existing saved location.
+            // -----------------------------------------------
+
+            const response =
+              await saveUserLocation(
+                latitude,
+                longitude
+              );
+
+            console.log(
+              "Location response:",
+              response.data
+            );
+
+            const savedLocation =
+              response?.data?.data || null;
+
+            const locationName =
+              savedLocation?.location_name ||
+              savedLocation?.locality ||
+              savedLocation?.suburb ||
+              savedLocation?.neighbourhood ||
+              savedLocation?.city ||
+              null;
+
+            if (locationName) {
+              setUserLocation(
+                locationName
+              );
+            }
+
+          } catch (error) {
+            console.error(
+              "Location save failed:",
+              error.response?.data ||
+              error.message
+            );
+
+            // Don't destroy an already displayed
+            // saved location if the new GPS request fails.
+          }
+        },
+
+        (error) => {
+          console.error(
+            "GPS error:",
+            error.code,
+            error.message
+          );
+
+          // If we already loaded a saved location,
+          // don't replace it with "Location unavailable".
+        },
+
+        {
+          enableHighAccuracy: true,
+
+          timeout: 15000,
+
+          // Browser can reuse a GPS result up to
+          // 5 minutes old.
+          maximumAge: 5 * 60 * 1000,
+        }
       );
-    } catch (error) {
-      console.error(
-        "Error fetching search history:",
-        error
-      );
-    } finally {
-      setSearchHistoryLoading(false);
-    }
-  };
+    };
 
-  fetchSearchHistory();
-}, []);
+    loadLocation();
 
-useEffect(() => {
-  const handleOutsideClick = (event) => {
-    if (
-      searchHeroRef.current &&
-      !searchHeroRef.current.contains(event.target)
-    ) {
-      setSearchHistoryOpen(false);
-    }
-  };
+  }, []);
 
-  document.addEventListener(
-    "mousedown",
-    handleOutsideClick
-  );
+  // ---------------------------------------------------------
+  // FETCH RECENT SEARCHES
+  // ---------------------------------------------------------
 
-  return () => {
-    document.removeEventListener(
+  useEffect(() => {
+    const fetchSearchHistory = async () => {
+      const token =
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("token");
+
+      if (!token) {
+        return;
+      }
+
+      try {
+        setSearchHistoryLoading(true);
+
+        const response = await fetch(
+          `${API_URL}/api/search-history`,
+          {
+            headers: {
+              Accept: "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const result = await safeJson(response);
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "Failed to fetch search history."
+          );
+        }
+
+        setSearchHistory(
+          Array.isArray(result.data)
+            ? result.data.slice(0, 3)
+            : []
+        );
+      } catch (error) {
+        console.error(
+          "Error fetching search history:",
+          error
+        );
+      } finally {
+        setSearchHistoryLoading(false);
+      }
+    };
+
+    fetchSearchHistory();
+  }, []);
+
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (
+        searchHeroRef.current &&
+        !searchHeroRef.current.contains(event.target)
+      ) {
+        setSearchHistoryOpen(false);
+      }
+    };
+
+    document.addEventListener(
       "mousedown",
       handleOutsideClick
     );
-  };
-}, []);
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleOutsideClick
+      );
+    };
+  }, []);
 
 
   // ---------------------------------------------------------
@@ -446,54 +493,94 @@ useEffect(() => {
   useEffect(() => {
     fetchVendors();
   }, []);
-//fetch saved providers 
+  //fetch saved providers 
 
-useEffect(() => {
-  const fetchSavedProviders = async () => {
-    const token =
-      localStorage.getItem("token") ||
-      sessionStorage.getItem("token");
+  useEffect(() => {
+    const fetchSavedProviders = async () => {
+      const token =
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("token");
 
-    if (!token) {
-      return;
-    }
-
-    try {
-      const response = await fetch(
-        `${API_URL}/api/user/saved-providers`,
-        {
-          headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const result = await safeJson(response);
-
-      if (!response.ok || !result.success) {
-        throw new Error(
-          result.message || "Failed to fetch saved providers."
-        );
+      if (!token) {
+        return;
       }
 
-      const savedIds = new Set(
-        (Array.isArray(result.data) ? result.data : []).map(
-          (vendor) => Number(vendor.id)
-        )
-      );
+      try {
+        const response = await fetch(
+          `${API_URL}/api/user/saved-providers`,
+          {
+            headers: {
+              Accept: "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
 
-      setSavedVendorIds(savedIds);
-    } catch (error) {
-      console.error(
-        "Error fetching saved providers:",
-        error
-      );
+        const result = await safeJson(response);
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "Failed to fetch saved providers."
+          );
+        }
+
+        const savedIds = new Set(
+          (Array.isArray(result.data) ? result.data : []).map(
+            (vendor) => Number(vendor.id)
+          )
+        );
+
+        setSavedVendorIds(savedIds);
+      } catch (error) {
+        console.error(
+          "Error fetching saved providers:",
+          error
+        );
+      }
+    };
+
+    fetchSavedProviders();
+  }, []);
+
+  useEffect(() => {
+    const container =
+      categoryScrollRef.current;
+
+    if (!container) {
+      return undefined;
     }
-  };
 
-  fetchSavedProviders();
-}, []);
+    const updateScrollButtons = () => {
+      updateCategoryScrollState();
+    };
+
+    updateScrollButtons();
+
+    container.addEventListener(
+      "scroll",
+      updateScrollButtons,
+      {
+        passive: true,
+      }
+    );
+
+    window.addEventListener(
+      "resize",
+      updateScrollButtons
+    );
+
+    return () => {
+      container.removeEventListener(
+        "scroll",
+        updateScrollButtons
+      );
+
+      window.removeEventListener(
+        "resize",
+        updateScrollButtons
+      );
+    };
+  }, []);
   // ---------------------------------------------------------
   // NORMALIZE VENDORS
   // ---------------------------------------------------------
@@ -579,9 +666,9 @@ useEffect(() => {
         .sort(
           (firstVendor, secondVendor) =>
             Number(secondVendor.isPremium) -
-              Number(firstVendor.isPremium) ||
+            Number(firstVendor.isPremium) ||
             Number(secondVendor.rating || 0) -
-              Number(firstVendor.rating || 0)
+            Number(firstVendor.rating || 0)
         )
         .slice(0, 4),
     [normalizedVendors]
@@ -592,12 +679,12 @@ useEffect(() => {
   // ---------------------------------------------------------
 
   const visibleVendors = useMemo(() => {
-  return [...filteredVendors].sort(
-    (a, b) =>
-      Number(b.isVerified) - Number(a.isVerified) ||
-      Number(b.rating || 0) - Number(a.rating || 0)
-  );
-}, [filteredVendors]);
+    return [...filteredVendors].sort(
+      (a, b) =>
+        Number(b.isVerified) - Number(a.isVerified) ||
+        Number(b.rating || 0) - Number(a.rating || 0)
+    );
+  }, [filteredVendors]);
 
   // ---------------------------------------------------------
   // PROMO VENDOR
@@ -613,57 +700,57 @@ useEffect(() => {
     normalizedVendors[0] ||
     null;
 
-    const toggleSavedProvider = async (vendor) => {
-  const token =
-    localStorage.getItem("token") ||
-    sessionStorage.getItem("token");
+  const toggleSavedProvider = async (vendor) => {
+    const token =
+      localStorage.getItem("token") ||
+      sessionStorage.getItem("token");
 
-  if (!token) {
-    navigate("/login");
-    return;
-  }
-
-  const vendorId = Number(vendor.id);
-  const isSaved = savedVendorIds.has(vendorId);
-
-  try {
-    const response = await fetch(
-      `${API_URL}/api/user/saved-providers/${vendorId}`,
-      {
-        method: isSaved ? "DELETE" : "POST",
-        headers: {
-          Accept: "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const result = await safeJson(response);
-
-    if (!response.ok || !result.success) {
-      throw new Error(
-        result.message || "Failed to update saved provider."
-      );
+    if (!token) {
+      navigate("/login");
+      return;
     }
 
-    setSavedVendorIds((current) => {
-      const updated = new Set(current);
+    const vendorId = Number(vendor.id);
+    const isSaved = savedVendorIds.has(vendorId);
 
-      if (isSaved) {
-        updated.delete(vendorId);
-      } else {
-        updated.add(vendorId);
+    try {
+      const response = await fetch(
+        `${API_URL}/api/user/saved-providers/${vendorId}`,
+        {
+          method: isSaved ? "DELETE" : "POST",
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const result = await safeJson(response);
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Failed to update saved provider."
+        );
       }
 
-      return updated;
-    });
-  } catch (error) {
-    console.error(
-      "Save provider error:",
-      error
-    );
-  }
-};
+      setSavedVendorIds((current) => {
+        const updated = new Set(current);
+
+        if (isSaved) {
+          updated.delete(vendorId);
+        } else {
+          updated.add(vendorId);
+        }
+
+        return updated;
+      });
+    } catch (error) {
+      console.error(
+        "Save provider error:",
+        error
+      );
+    }
+  };
 
   // ---------------------------------------------------------
   // OPEN VENDOR
@@ -677,104 +764,149 @@ useEffect(() => {
     });
   };
 
-  // ---------------------------------------------------------
-  // CATEGORY CLICK
-  // ---------------------------------------------------------
+  const updateCategoryScrollState = () => {
+    const container =
+      categoryScrollRef.current;
 
-  const handleCategoryClick = (category) => {
+    if (!container) {
+      return;
+    }
+
+    const maximumScrollLeft =
+      container.scrollWidth -
+      container.clientWidth;
+
+    setCanScrollCategoriesLeft(
+      container.scrollLeft > 4
+    );
+
+    setCanScrollCategoriesRight(
+      container.scrollLeft <
+      maximumScrollLeft - 4
+    );
+  };
+
+  const scrollCategories = (
+    direction
+  ) => {
+    const container =
+      categoryScrollRef.current;
+
+    if (!container) {
+      return;
+    }
+
+    /*
+     * Move approximately four visible
+     * category columns at one time.
+     */
+    const scrollDistance =
+      container.clientWidth;
+
+    container.scrollBy({
+      left:
+        direction === "right"
+          ? scrollDistance
+          : -scrollDistance,
+
+      behavior: "smooth",
+    });
+  };
+
+  const handleCategoryClick = (
+    category
+  ) => {
     if (category.name === "More") {
       navigate("/moreCategories");
       return;
     }
 
-    const isSameCategory =
-      activeCategory?.id === category.id;
-
-    setActiveCategory((current) =>
-      current?.id === category.id
-        ? null
-        : category
+    setActiveCategory(
+      (currentCategory) =>
+        currentCategory?.id ===
+          category.id
+          ? null
+          : category
     );
 
-    // Let React update the filter first,
-    // then move to the vendor section.
     requestAnimationFrame(() => {
-      vendorsSectionRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      vendorsSectionRef.current
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
     });
   };
-// ---------------------------------------------------------
-// RECENT SEARCH
-// ---------------------------------------------------------
+  // ---------------------------------------------------------
+  // RECENT SEARCH
+  // ---------------------------------------------------------
 
-const handleRecentSearch = (query) => {
-  const value = String(query || "").trim();
+  const handleRecentSearch = (query) => {
+    const value = String(query || "").trim();
 
-  if (!value) {
-    return;
-  }
+    if (!value) {
+      return;
+    }
 
-  setSearchHistoryOpen(false);
+    setSearchHistoryOpen(false);
 
-  navigate(
-    `/vendorSearch?search=${encodeURIComponent(value)}`
-  );
-};
+    navigate(
+      `/vendorSearch?search=${encodeURIComponent(value)}`
+    );
+  };
 
-const clearSearchHistory = async () => {
-  const token =
-    localStorage.getItem("token") || sessionStorage.getItem("token");
+  const clearSearchHistory = async () => {
+    const token =
+      localStorage.getItem("token") || sessionStorage.getItem("token");
 
-  if (!token) {
+    if (!token) {
+      setSearchHistory([]);
+      setSearchHistoryOpen(false);
+      return;
+    }
+
+    const previous = searchHistory;
     setSearchHistory([]);
     setSearchHistoryOpen(false);
-    return;
-  }
 
-  const previous = searchHistory;
-  setSearchHistory([]);
-  setSearchHistoryOpen(false);
+    try {
+      const response = await fetch(`${API_URL}/api/search-history`, {
+        method: "DELETE",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-  try {
-    const response = await fetch(`${API_URL}/api/search-history`, {
-      method: "DELETE",
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    // 204 has no body, so don't rely on result.success
-    if (!response.ok) {
-      const result = await safeJson(response);
-      throw new Error(result.message || `Clear failed (${response.status})`);
+      // 204 has no body, so don't rely on result.success
+      if (!response.ok) {
+        const result = await safeJson(response);
+        throw new Error(result.message || `Clear failed (${response.status})`);
+      }
+    } catch (error) {
+      console.error("Clear search history error:", error);
+      setSearchHistory(previous); // roll back so the UI matches the server
     }
-  } catch (error) {
-    console.error("Clear search history error:", error);
-    setSearchHistory(previous); // roll back so the UI matches the server
-  }
-};
+  };
   // ---------------------------------------------------------
   // SEARCH
   // ---------------------------------------------------------
 
- const handleSearch = (event) => {
-  event.preventDefault();
+  const handleSearch = (event) => {
+    event.preventDefault();
 
-  const value = search.trim();
+    const value = search.trim();
 
-  if (!value) {
-    return;
-  }
+    if (!value) {
+      return;
+    }
 
-  setSearchHistoryOpen(false);
+    setSearchHistoryOpen(false);
 
-  navigate(
-    `/vendorSearch?search=${encodeURIComponent(value)}`
-  );
-};
+    navigate(
+      `/vendorSearch?search=${encodeURIComponent(value)}`
+    );
+  };
 
   // ---------------------------------------------------------
   // CONTACT VENDOR
@@ -783,8 +915,8 @@ const clearSearchHistory = async () => {
   const contactVendor = (vendor) => {
     const normalizedNumber = String(
       vendor.whatsapp ||
-        vendor.phone ||
-        ""
+      vendor.phone ||
+      ""
     ).replace(/\D/g, "");
 
     if (normalizedNumber) {
@@ -824,6 +956,12 @@ const clearSearchHistory = async () => {
       );
     }
 
+    if (path === "/userProfile") {
+      return location.pathname.startsWith(
+        "/userProfile"
+      );
+    }
+
     return location.pathname === path;
   };
 
@@ -856,7 +994,7 @@ const clearSearchHistory = async () => {
 
               <span className="brand-copy">
                 <strong>TEDO BIZZ</strong>
-                
+
               </span>
 
               <span className="header-location">
@@ -868,20 +1006,8 @@ const clearSearchHistory = async () => {
                   {userLocation}
                 </strong>
               </span>
-
             </span>
           </button>
-
-          <button
-            className="profile-button"
-            type="button"
-            onClick={() =>
-              navigate("/userProfile")
-            }
-          >
-            <FiUser />
-          </button>
-
         </header>
 
         {/* ===================================================
@@ -889,89 +1015,113 @@ const clearSearchHistory = async () => {
         =================================================== */}
 
         <main className="home-content">
-
           {/* SEARCH */}
-<section
-  ref={searchHeroRef}
-  className="search-hero"
->
+          <section
+            ref={searchHeroRef}
+            className="search-hero"
+          >
+            <div className="home-search-row">
+              <form
+                className="search-box"
+                onSubmit={handleSearch}
+              >
+                <FiSearch className="search-icon" />
 
-  <form
-    className="search-box"
-    onSubmit={handleSearch}
-  >
-    <FiSearch className="search-icon" />
+                <input
+                  type="search"
+                  name="search"
+                  placeholder="Search for services, providers, or locations..."
+                  autoComplete="off"
+                  value={search}
+                  onChange={(event) =>
+                    setSearch(event.target.value)
+                  }
+                  onFocus={() =>
+                    setSearchHistoryOpen(true)
+                  }
+                />
+              </form>
 
-   <input
-  type="search"
-  name="search"
-  placeholder="Search for services, providers, or locations..."
-  autoComplete="off"
-  value={search}
-  onChange={(event) =>
-    setSearch(event.target.value)
-  }
-  onFocus={() =>
-    setSearchHistoryOpen(true)
-  }
-/>
-  </form>
+              <button
+                type="button"
+                className="home-favourites-button"
+                onPointerDown={(event) => {
+                  /*
+                   * Prevent the document-level mousedown
+                   * handler from treating this as an
+                   * outside search click.
+                   */
+                  event.stopPropagation();
+                }}
+                onMouseDown={(event) => {
+                  event.stopPropagation();
+                }}
+                onClick={openSavedProviders}
+                aria-label="Open saved providers"
+                title="Saved providers"
+              >
+                <FiHeart
+                  aria-hidden="true"
+                />
 
-  {/* RECENT SEARCHES */}
-  {searchHistoryOpen &&
-  !searchHistoryLoading &&
-  searchHistory.length > 0 && (
-      <div
-      className="recent-searches"
-      onMouseDown={(event) => event.preventDefault()}
-    >
+                {savedVendorIds.size > 0 && (
+                  <span
+                    className="home-favourites-count"
+                    aria-hidden="true"
+                  >
+                    {savedVendorIds.size > 99
+                      ? "99+"
+                      : savedVendorIds.size}
+                  </span>
+                )}
+              </button>
+            </div>
 
-        <div className="recent-searches-header">
-          <span>
-            Recent
-          </span>
+            {searchHistoryOpen &&
+              !searchHistoryLoading &&
+              searchHistory.length > 0 && (
+                <div
+                  className="recent-searches"
+                  onMouseDown={(event) =>
+                    event.preventDefault()
+                  }
+                >
+                  <div className="recent-searches-header">
+                    <span>Recent</span>
 
-          <button
-  type="button"
-  onPointerDown={() => console.log("pointerdown on Clear")}
-  onClick={() => {
-    console.log("click on Clear");
-    clearSearchHistory();
-  }}
->
-  Clear
-</button>
-        </div>
+                    <button
+                      type="button"
+                      onClick={clearSearchHistory}
+                    >
+                      Clear
+                    </button>
+                  </div>
 
-        <div className="recent-search-list">
+                  <div className="recent-search-list">
+                    {searchHistory.map((item) => (
+                      <button
+                        type="button"
+                        key={item.id}
+                        className="recent-search-item"
+                        onClick={() =>
+                          handleRecentSearch(
+                            item.searchQuery
+                          )
+                        }
+                      >
+                        <FiClock />
 
-          {searchHistory.map((item) => (
-            <button
-              type="button"
-              key={item.id}
-              className="recent-search-item"
-              onClick={() =>
-                handleRecentSearch(
-                  item.searchQuery
-                )
-              }
-            >
-              <FiClock />
+                        <span>
+                          {item.searchQuery}
+                        </span>
 
-              <span>
-                {item.searchQuery}
-              </span>
-
-              <FiChevronRight />
-            </button>
-          ))}
-
-        </div>
-
-      </div>
-    )}
-
-</section>
+                        <FiChevronRight />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+          </section>
           {/* =================================================
               FEATURED VENDORS
           ================================================= */}
@@ -981,13 +1131,10 @@ const clearSearchHistory = async () => {
               <section
                 className="home-section featured-section"
               >
-
                 <div className="section-header">
-
                   <h2>
                     Premium Featured
                   </h2>
-
                   <button
                     type="button"
                     className="view-all-button"
@@ -1000,11 +1147,8 @@ const clearSearchHistory = async () => {
                     View All
                     <FiChevronRight />
                   </button>
-
                 </div>
-
                 <div className="featured-list">
-
                   {featuredVendors.map(
                     (vendor) => (
                       <article
@@ -1025,41 +1169,30 @@ const clearSearchHistory = async () => {
                           }
                         }}
                       >
-
                         <VendorImage
                           vendor={vendor}
                           className="featured-image"
                           eager
                         />
-
                         <div className="featured-overlay" />
-
                         <div className="featured-content">
-
                           <span className="featured-badge">
                             <FiCheckCircle />
-
                             {vendor.isPremium
                               ? "TOP RATED"
                               : "VERIFIED"}
                           </span>
-
                           <h3>
                             {vendor.name}
                           </h3>
-
                           <p>
                             {vendor.serviceType}
                           </p>
-
                         </div>
-
                       </article>
                     )
                   )}
-
                 </div>
-
               </section>
             )}
 
@@ -1068,44 +1201,108 @@ const clearSearchHistory = async () => {
           ================================================= */}
 
           <section className="category-section">
-
-            <div className="category-grid">
-
-              {categories.map(
-                (category) => (
-                  <button
-                    type="button"
-                    key={category.id}
-                    className={`category-item ${
-                      activeCategory?.id ===
-                      category.id
-                        ? "selected"
-                        : ""
-                    }`}
-                    onClick={() =>
-                      handleCategoryClick(
-                        category
-                      )
-                    }
-                  >
-
-                    <span className="category-icon">
-                      <img
-                        src={category.image}
-                        alt=""
-                      />
-                    </span>
-
-                    <span className="category-label">
-                      {category.name}
-                    </span>
-
-                  </button>
-                )
+            <div className="category-carousel">
+              {canScrollCategoriesLeft && (
+                <button
+                  type="button"
+                  className="category-scroll-button category-scroll-left"
+                  onClick={() =>
+                    scrollCategories("left")
+                  }
+                  aria-label="Show previous categories"
+                >
+                  <FiChevronLeft />
+                </button>
               )}
 
+              <div
+                ref={categoryScrollRef}
+                className="category-scroll-viewport"
+                onScroll={
+                  updateCategoryScrollState
+                }
+              >
+                <div className="category-grid">
+                  {categories.map(
+                    (category, index) => {
+                      /*
+                       * Categories 1-6 are placed in
+                       * the first row.
+                       *
+                       * Categories 7-12 are placed in
+                       * the second row.
+                       */
+                      const categoryRow =
+                        index < 6 ? 1 : 2;
+
+                      const categoryColumn =
+                        (index % 6) + 1;
+
+                      return (
+                        <button
+                          type="button"
+                          key={category.id}
+                          className={`category-item ${activeCategory?.id ===
+                            category.id
+                            ? "selected"
+                            : ""
+                            }`}
+                          style={{
+                            gridRow:
+                              categoryRow,
+
+                            gridColumn:
+                              categoryColumn,
+                          }}
+                          onClick={() =>
+                            handleCategoryClick(
+                              category
+                            )
+                          }
+                        >
+                          <span className="category-icon">
+                            <img
+                              src={category.image}
+                              alt=""
+                              aria-hidden="true"
+                              draggable="false"
+                            />
+                          </span>
+
+                          <span className="category-label">
+                            {category.name}
+                          </span>
+                        </button>
+                      );
+                    }
+                  )}
+                </div>
+              </div>
+
+              {canScrollCategoriesRight && (
+                <button
+                  type="button"
+                  className="category-scroll-button category-scroll-right"
+                  onClick={() =>
+                    scrollCategories("right")
+                  }
+                  aria-label="Show more categories"
+                >
+                  <FiChevronRight />
+                </button>
+              )}
             </div>
 
+            <div
+              className="category-scroll-hint"
+              aria-hidden="true"
+            >
+              <span>
+                Swipe to see more services
+              </span>
+
+              <FiChevronRight />
+            </div>
           </section>
 
           {/* =================================================
@@ -1169,7 +1366,7 @@ const clearSearchHistory = async () => {
             <div className="vendor-heading">
 
               <h2>
-              Vendors Near You
+                Vendors Near You
               </h2>
 
             </div>
@@ -1302,30 +1499,29 @@ const clearSearchHistory = async () => {
                         />
 
                         <button
-  type="button"
-  className={`save-provider-button ${
-    savedVendorIds.has(Number(vendor.id))
-      ? "saved"
-      : ""
-  }`}
-  onClick={(event) => {
-    event.stopPropagation();
-    toggleSavedProvider(vendor);
-  }}
-  aria-label={
-    savedVendorIds.has(Number(vendor.id))
-      ? "Remove from saved providers"
-      : "Save provider"
-  }
->
-  <FiHeart
-    fill={
-      savedVendorIds.has(Number(vendor.id))
-        ? "currentColor"
-        : "none"
-    }
-  />
-</button>
+                          type="button"
+                          className={`save-provider-button ${savedVendorIds.has(Number(vendor.id))
+                            ? "saved"
+                            : ""
+                            }`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            toggleSavedProvider(vendor);
+                          }}
+                          aria-label={
+                            savedVendorIds.has(Number(vendor.id))
+                              ? "Remove from saved providers"
+                              : "Save provider"
+                          }
+                        >
+                          <FiHeart
+                            fill={
+                              savedVendorIds.has(Number(vendor.id))
+                                ? "currentColor"
+                                : "none"
+                            }
+                          />
+                        </button>
 
                         <div className="vendor-name-row">
 
@@ -1430,14 +1626,13 @@ const clearSearchHistory = async () => {
                 <button
                   type="button"
                   key={path}
-                  className={`bottom-nav-item ${
-                    active ? "active" : ""
-                  }`}
-                  onClick={() =>
-                    location.pathname !==
-                      path &&
-                    navigate(path)
-                  }
+                  className={`bottom-nav-item ${active ? "active" : ""
+                    }`}
+                  onClick={() => {
+                    if (!isFooterItemActive(path)) {
+                      navigate(path);
+                    }
+                  }}
                   aria-label={label}
                   aria-current={
                     active

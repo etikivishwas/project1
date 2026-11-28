@@ -56,7 +56,7 @@ const readAccessToken = () =>
   sessionStorage.getItem("token") ||
   "";
 
-  const getPhoneHref = (phone) => {
+const getPhoneHref = (phone) => {
   const digits = String(phone || "").replace(/\D/g, "");
 
   if (!digits) {
@@ -109,6 +109,185 @@ const getTodayValue = () => {
   return `${year}-${month}-${day}`;
 };
 
+const normalizeTimeValue = (
+  value
+) => {
+  if (!value) {
+    return "";
+  }
+
+  return String(value)
+    .trim()
+    .slice(0, 5);
+};
+
+const formatSpecialTime = (
+  value
+) => {
+  const normalizedValue =
+    normalizeTimeValue(value);
+
+  if (!normalizedValue) {
+    return "";
+  }
+
+  const [
+    hourValue,
+    minuteValue = "00",
+  ] = normalizedValue.split(":");
+
+  const hour =
+    Number(hourValue);
+
+  const minute =
+    Number(minuteValue);
+
+  if (
+    !Number.isInteger(hour) ||
+    hour < 0 ||
+    hour > 23 ||
+    !Number.isInteger(minute) ||
+    minute < 0 ||
+    minute > 59
+  ) {
+    return normalizedValue;
+  }
+
+  const date = new Date();
+
+  date.setHours(
+    hour,
+    minute,
+    0,
+    0
+  );
+
+  return date.toLocaleTimeString(
+    "en-IN",
+    {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }
+  );
+};
+
+const formatSpecialDate = (
+  value
+) => {
+  if (!value) {
+    return "";
+  }
+
+  const dateValue =
+    String(value).slice(0, 10);
+
+  const date = new Date(
+    `${dateValue}T00:00:00`
+  );
+
+  if (
+    Number.isNaN(date.getTime())
+  ) {
+    return dateValue;
+  }
+
+  return date.toLocaleDateString(
+    "en-IN",
+    {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }
+  );
+};
+
+const normalizeSpecialHours = (
+  value
+) => {
+  let parsedValue = value;
+
+  if (typeof value === "string") {
+    const trimmedValue =
+      value.trim();
+
+    if (!trimmedValue) {
+      return [];
+    }
+
+    try {
+      parsedValue =
+        JSON.parse(trimmedValue);
+    } catch {
+      return [];
+    }
+  }
+
+  if (!Array.isArray(parsedValue)) {
+    return [];
+  }
+
+  const todayValue =
+    getTodayValue();
+
+  return parsedValue
+    .map((entry, index) => {
+      const date = String(
+        entry?.date || ""
+      ).slice(0, 10);
+
+      const isClosed = Boolean(
+        entry?.isClosed ??
+        entry?.is_closed
+      );
+
+      return {
+        id:
+          entry?.id ||
+          `${date}-${index}`,
+
+        date,
+
+        label: String(
+          entry?.label ||
+          entry?.name ||
+          ""
+        ).trim(),
+
+        isClosed,
+
+        openingTime: isClosed
+          ? ""
+          : normalizeTimeValue(
+            entry?.openingTime ??
+            entry?.opening_time
+          ),
+
+        closingTime: isClosed
+          ? ""
+          : normalizeTimeValue(
+            entry?.closingTime ??
+            entry?.closing_time
+          ),
+      };
+    })
+    .filter(
+      (entry) =>
+        entry.date &&
+        entry.date >= todayValue
+    )
+    .sort(
+      (
+        firstEntry,
+        secondEntry
+      ) =>
+        firstEntry.date.localeCompare(
+          secondEntry.date
+        )
+    );
+};
+
 export default function VendorDetails() {
   const { vendorId } = useParams();
   const navigate = useNavigate();
@@ -125,11 +304,11 @@ export default function VendorDetails() {
 
   const experiencePopupTimerRef = useRef(null);
   // add near your other helpers
-const pendingKey = (id) => `vep_pending_${id}`;
+  const pendingKey = (id) => `vep_pending_${id}`;
 
-const isPending = (id) => Boolean(localStorage.getItem(pendingKey(id)));
-const markPending = (id) => localStorage.setItem(pendingKey(id), String(Date.now()));
-const clearPending = (id) => localStorage.removeItem(pendingKey(id));
+  const isPending = (id) => Boolean(localStorage.getItem(pendingKey(id)));
+  const markPending = (id) => localStorage.setItem(pendingKey(id), String(Date.now()));
+  const clearPending = (id) => localStorage.removeItem(pendingKey(id));
 
   const [booking, setBooking] = useState({
     vendorServiceId: "",
@@ -141,18 +320,18 @@ const clearPending = (id) => localStorage.removeItem(pendingKey(id));
   const [bookingSuccess, setBookingSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
- const scheduleExperiencePopup = useCallback(() => {
-  markPending(vendorId);
+  const scheduleExperiencePopup = useCallback(() => {
+    markPending(vendorId);
 
-  if (experiencePopupTimerRef.current) {
-    window.clearTimeout(experiencePopupTimerRef.current);
-  }
+    if (experiencePopupTimerRef.current) {
+      window.clearTimeout(experiencePopupTimerRef.current);
+    }
 
-  experiencePopupTimerRef.current = window.setTimeout(() => {
-    setExperiencePopupOpen(true);
-    experiencePopupTimerRef.current = null;
-  }, 5000);
-}, [vendorId]);
+    experiencePopupTimerRef.current = window.setTimeout(() => {
+      setExperiencePopupOpen(true);
+      experiencePopupTimerRef.current = null;
+    }, 5000);
+  }, [vendorId]);
 
   const loadVendor = useCallback(async () => {
     try {
@@ -174,7 +353,7 @@ const clearPending = (id) => localStorage.removeItem(pendingKey(id));
       if (!response.ok || !result.success) {
         throw new Error(
           result.message ||
-            `Vendor could not be loaded. Server returned status ${response.status}.`
+          `Vendor could not be loaded. Server returned status ${response.status}.`
         );
       }
 
@@ -184,6 +363,11 @@ const clearPending = (id) => localStorage.removeItem(pendingKey(id));
 
       const normalizedVendor = {
         ...result.data,
+        specialHours:
+          normalizeSpecialHours(
+            result.data.specialHours ??
+            result.data.special_hours
+          ),
         imageUrl:
           result.data.imageUrl ??
           result.data.image_url ??
@@ -201,15 +385,15 @@ const clearPending = (id) => localStorage.removeItem(pendingKey(id));
           "Local services",
         isVerified: Boolean(
           result.data.isVerified ??
-            result.data.is_verified ??
-            vendorPreview?.isVerified ??
-            vendorPreview?.is_verified
+          result.data.is_verified ??
+          vendorPreview?.isVerified ??
+          vendorPreview?.is_verified
         ),
         isPremium: Boolean(
           result.data.isPremium ??
-            result.data.is_premium ??
-            vendorPreview?.isPremium ??
-            vendorPreview?.is_premium
+          result.data.is_premium ??
+          vendorPreview?.isPremium ??
+          vendorPreview?.is_premium
         ),
       };
 
@@ -227,12 +411,12 @@ const clearPending = (id) => localStorage.removeItem(pendingKey(id));
   }, [loadVendor]);
 
   useEffect(() => {
-  if (!vendor) return;
-  const id = vendor.id || vendorId;
-  if (isPending(id)) {
-    setExperiencePopupOpen(true);
-  }
-}, [vendor, vendorId]);
+    if (!vendor) return;
+    const id = vendor.id || vendorId;
+    if (isPending(id)) {
+      setExperiencePopupOpen(true);
+    }
+  }, [vendor, vendorId]);
 
   useEffect(() => {
     setHeroImageFailed(false);
@@ -331,6 +515,31 @@ const clearPending = (id) => localStorage.removeItem(pendingKey(id));
   );
 
   const minimumBookingDate = useMemo(() => getTodayValue(), []);
+
+  const specialHours =
+    useMemo(
+      () =>
+        Array.isArray(
+          vendor?.specialHours
+        )
+          ? vendor.specialHours
+          : [],
+      [vendor?.specialHours]
+    );
+
+  const todaySpecialHours =
+    useMemo(() => {
+      const todayValue =
+        getTodayValue();
+
+      return (
+        specialHours.find(
+          (entry) =>
+            entry.date ===
+            todayValue
+        ) || null
+      );
+    }, [specialHours]);
 
   const openBooking = (serviceId = "") => {
     setBooking((currentBooking) => ({
@@ -438,7 +647,7 @@ const clearPending = (id) => localStorage.removeItem(pendingKey(id));
     }
   };
 
- 
+
 
   const whatsappVendor = () => {
     const normalizedNumber = String(
@@ -517,7 +726,7 @@ const clearPending = (id) => localStorage.removeItem(pendingKey(id));
   }
 
   const phoneHref = getPhoneHref(vendor.phone);
-const hasPhone = Boolean(phoneHref);
+  const hasPhone = Boolean(phoneHref);
 
   const hasWhatsApp = Boolean(
     String(vendor.whatsapp || vendor.phone || "").replace(/\D/g, "")
@@ -619,10 +828,10 @@ const hasPhone = Boolean(phoneHref);
 
                 return (
                   <button
-  type="button"
-  className="vd-service"
-  key={service.id || `${service.name}-${index}`}
->
+                    type="button"
+                    className="vd-service"
+                    key={service.id || `${service.name}-${index}`}
+                  >
                     <span className="vd-service-copy">
                       <strong>{service.name}</strong>
 
@@ -706,24 +915,125 @@ const hasPhone = Boolean(phoneHref);
         <section className="vd-card vd-info">
           <div className="vd-card-heading">
             <FiBriefcase />
-            <h2>Business Info</h2>
+
+            <h2>
+              Business Info
+            </h2>
           </div>
 
           <div className="vd-info-row">
             <FiClock />
+
             <div>
-              <strong>Business Hours</strong>
+              <strong>
+                Business Hours
+              </strong>
+
               <span>
-                {vendor.businessHours ||
+                {todaySpecialHours
+                  ? todaySpecialHours.isClosed
+                    ? "Closed today due to special hours"
+                    : `Special hours today: ${formatSpecialTime(
+                      todaySpecialHours.openingTime
+                    )} to ${formatSpecialTime(
+                      todaySpecialHours.closingTime
+                    )}`
+                  : vendor.businessHours ||
                   "Contact provider for availability"}
               </span>
+
+              {todaySpecialHours?.label && (
+                <small className="vd-today-special-label">
+                  {todaySpecialHours.label}
+                </small>
+              )}
             </div>
           </div>
 
+          {specialHours.length > 0 && (
+            <div className="vd-special-hours">
+              <div className="vd-special-hours-heading">
+                <div>
+                  <strong>
+                    Special Hours
+                  </strong>
+
+                  <span>
+                    Holiday, festival, or temporary
+                    business timings
+                  </span>
+                </div>
+
+                <span className="vd-special-hours-count">
+                  {specialHours.length}
+                </span>
+              </div>
+
+              <div className="vd-special-hours-list">
+                {specialHours.map(
+                  (entry) => {
+                    const isToday =
+                      entry.date ===
+                      getTodayValue();
+
+                    return (
+                      <article
+                        className={`vd-special-hours-item ${isToday
+                            ? "today"
+                            : ""
+                          } ${entry.isClosed
+                            ? "closed"
+                            : ""
+                          }`}
+                        key={entry.id}
+                      >
+                        <div className="vd-special-date">
+                          <span>
+                            {isToday
+                              ? "Today"
+                              : formatSpecialDate(
+                                entry.date
+                              )}
+                          </span>
+
+                          {entry.label && (
+                            <small>
+                              {entry.label}
+                            </small>
+                          )}
+                        </div>
+
+                        {entry.isClosed ? (
+                          <strong className="vd-special-status closed">
+                            Closed
+                          </strong>
+                        ) : (
+                          <strong className="vd-special-status">
+                            {formatSpecialTime(
+                              entry.openingTime
+                            )}
+                            {" - "}
+                            {formatSpecialTime(
+                              entry.closingTime
+                            )}
+                          </strong>
+                        )}
+                      </article>
+                    );
+                  }
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="vd-info-row">
             <FiMapPin />
+
             <div>
-              <strong>Service Area</strong>
+              <strong>
+                Service Area
+              </strong>
+
               <span>
                 {vendor.fullAddress ||
                   vendor.city ||
@@ -787,21 +1097,21 @@ const hasPhone = Boolean(phoneHref);
 
       <div className="vd-actionbar">
         <a
-  className={`call ${!hasPhone ? "disabled" : ""}`}
-  href={phoneHref || undefined}
-  aria-disabled={!hasPhone}
-  onClick={(event) => {
-    if (!hasPhone) {
-      event.preventDefault();
-      return;
-    }
+          className={`call ${!hasPhone ? "disabled" : ""}`}
+          href={phoneHref || undefined}
+          aria-disabled={!hasPhone}
+          onClick={(event) => {
+            if (!hasPhone) {
+              event.preventDefault();
+              return;
+            }
 
-    scheduleExperiencePopup();
-  }}
->
-  <FiPhone />
-  <span>Call Now</span>
-</a>
+            scheduleExperiencePopup();
+          }}
+        >
+          <FiPhone />
+          <span>Call Now</span>
+        </a>
 
         <button
           type="button"
@@ -810,7 +1120,7 @@ const hasPhone = Boolean(phoneHref);
           disabled={!hasWhatsApp}
         >
           <FaWhatsapp />
-<span>WhatsApp</span>
+          <span>WhatsApp</span>
         </button>
       </div>
 
@@ -926,15 +1236,15 @@ const hasPhone = Boolean(phoneHref);
       )}
 
       <VendorExperiencePopup
-  vendorId={vendor.id || vendorId}
-  vendorName={vendor.name}
-  open={experiencePopupOpen}
-  onClose={(reason) => {
-    const id = vendor.id || vendorId;
-    clearPending(id); // clear on submit, not-booked, AND later — always clear once handled
-    setExperiencePopupOpen(false);
-  }}
-/>
+        vendorId={vendor.id || vendorId}
+        vendorName={vendor.name}
+        open={experiencePopupOpen}
+        onClose={(reason) => {
+          const id = vendor.id || vendorId;
+          clearPending(id); // clear on submit, not-booked, AND later — always clear once handled
+          setExperiencePopupOpen(false);
+        }}
+      />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef,useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   FiArrowLeft,
@@ -12,6 +12,7 @@ import {
   FiSearch,
   FiSliders,
   FiStar,
+  FiUser,
   FiX,
 } from "react-icons/fi";
 import logo from "../../assets/logo.jpeg";
@@ -35,6 +36,7 @@ const footerItems = [
   { label: "Home", path: "/userScreen", icon: FiHome },
   { label: "Search", path: "/vendorSearch", icon: FiSearch },
   { label: "History", path: "/userHistory", icon: FiClock },
+  { label: "Account", path: "/userProfile", icon: FiUser },
 ];
 
 const getStartingPrice = (vendor) => {
@@ -64,8 +66,8 @@ const calculateDistance = (lat1, lon1, lat2, lon2) => {
   const a =
     Math.sin(dLat / 2) ** 2 +
     Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) ** 2;
+    Math.cos((lat2 * Math.PI) / 180) *
+    Math.sin(dLon / 2) ** 2;
 
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
@@ -254,23 +256,23 @@ export default function VendorSearch() {
    * - subcategory searches
    */
   useEffect(() => {
-  const query =
-    searchParams.get("search")?.trim() || "";
+    const query =
+      searchParams.get("search")?.trim() || "";
 
-  if (!query || isFeatured) {
-    return;
-  }
+    if (!query || isFeatured) {
+      return;
+    }
 
-  const normalizedQuery = query.toLowerCase();
+    const normalizedQuery = query.toLowerCase();
 
-  if (lastSavedSearchRef.current === normalizedQuery) {
-    return;
-  }
+    if (lastSavedSearchRef.current === normalizedQuery) {
+      return;
+    }
 
-  lastSavedSearchRef.current = normalizedQuery;
+    lastSavedSearchRef.current = normalizedQuery;
 
-  saveSearchHistory(query);
-}, [searchParams, isFeatured]);
+    saveSearchHistory(query);
+  }, [searchParams, isFeatured]);
 
   const filteredVendors = useMemo(() => {
     if (isFeatured) {
@@ -282,9 +284,9 @@ export default function VendorSearch() {
       return [...premiumVendors].sort(
         (a, b) =>
           Number(b.is_verified || 0) -
-            Number(a.is_verified || 0) ||
+          Number(a.is_verified || 0) ||
           Number(b.rating || 0) -
-            Number(a.rating || 0)
+          Number(a.rating || 0)
       );
     }
 
@@ -440,40 +442,40 @@ export default function VendorSearch() {
   };
 
   const clearSearchHistory = async () => {
-  const token =
-    localStorage.getItem("token") ||
-    sessionStorage.getItem("token");
+    const token =
+      localStorage.getItem("token") ||
+      sessionStorage.getItem("token");
 
-  if (!token) {
-    setSearchHistory([]);
-    return;
-  }
-
-  // Clear UI immediately
-  setSearchHistory([]);
-
-  try {
-    const response = await fetch(
-      `${API_URL}/api/search-history`,
-      {
-        method: "DELETE",
-        headers: {
-          Accept: "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-        if (!response.ok) {
-      throw new Error("Failed to clear search history.");
+    if (!token) {
+      setSearchHistory([]);
+      return;
     }
-  } catch (error) {
-    console.error(
-      "Clear search history error:",
-      error
-    );
-  }
-};
+
+    // Clear UI immediately
+    setSearchHistory([]);
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/search-history`,
+        {
+          method: "DELETE",
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to clear search history.");
+      }
+    } catch (error) {
+      console.error(
+        "Clear search history error:",
+        error
+      );
+    }
+  };
 
   const handleClearSearch = () => {
     setSearchText("");
@@ -523,6 +525,12 @@ export default function VendorSearch() {
     if (path === "/userHistory") {
       return location.pathname.startsWith(
         "/userHistory"
+      );
+    }
+
+    if (path === "/userProfile") {
+      return location.pathname.startsWith(
+        "/userProfile"
       );
     }
 
@@ -599,9 +607,8 @@ export default function VendorSearch() {
 
             <button
               type="button"
-              className={`filter-icon-button ${
-                filtersOpen ? "active" : ""
-              }`}
+              className={`filter-icon-button ${filtersOpen ? "active" : ""
+                }`}
               onClick={() =>
                 setFiltersOpen((current) => !current)
               }
@@ -681,9 +688,8 @@ export default function VendorSearch() {
         </section>
 
         <section
-          className={`filter-panel ${
-            filtersOpen ? "open" : ""
-          }`}
+          className={`filter-panel ${filtersOpen ? "open" : ""
+            }`}
         >
           <div className="filter-panel-heading">
             <div>
@@ -916,11 +922,10 @@ export default function VendorSearch() {
 
                       return (
                         <article
-                          className={`vendor-result-card ${
-                            vendor.is_premium
-                              ? "premium-card"
-                              : ""
-                          }`}
+                          className={`vendor-result-card ${vendor.is_premium
+                            ? "premium-card"
+                            : ""
+                            }`}
                           key={vendor.id}
                           style={{
                             "--result-index": index,
@@ -990,10 +995,10 @@ export default function VendorSearch() {
                                 {Boolean(
                                   vendor.is_verified
                                 ) && (
-                                  <span className="verified-badge">
-                                    Verified
-                                  </span>
-                                )}
+                                    <span className="verified-badge">
+                                      Verified
+                                    </span>
+                                  )}
 
                                 <span className="vendor-location">
                                   <FiMapPin />
@@ -1005,13 +1010,13 @@ export default function VendorSearch() {
 
                                 {typeof vendor.distance ===
                                   "number" && (
-                                  <span className="vendor-distance">
-                                    {vendor.distance.toFixed(
-                                      1
-                                    )}{" "}
-                                    km away
-                                  </span>
-                                )}
+                                    <span className="vendor-distance">
+                                      {vendor.distance.toFixed(
+                                        1
+                                      )}{" "}
+                                      km away
+                                    </span>
+                                  )}
                               </div>
 
                               {startingPrice !== null && (
@@ -1041,16 +1046,15 @@ export default function VendorSearch() {
                             </button>
 
                             <a
-                              className={`call-button ${
-                                !vendor.phone
-                                  ? "disabled"
-                                  : ""
-                              }`}
+                              className={`call-button ${!vendor.phone
+                                ? "disabled"
+                                : ""
+                                }`}
                               href={
                                 vendor.phone
                                   ? `tel:${String(
-                                      vendor.phone
-                                    ).trim()}`
+                                    vendor.phone
+                                  ).trim()}`
                                   : undefined
                               }
                               aria-disabled={
@@ -1071,7 +1075,7 @@ export default function VendorSearch() {
                               onClick={() =>
                                 handleWhatsApp(
                                   vendor.whatsapp ||
-                                    vendor.phone
+                                  vendor.phone
                                 )
                               }
                               disabled={
@@ -1150,7 +1154,7 @@ export default function VendorSearch() {
                 </div>
 
                 {selectedVendor.city ||
-                selectedVendor.address ? (
+                  selectedVendor.address ? (
                   <div className="vendor-info-item">
                     <span>Location</span>
 
@@ -1164,7 +1168,7 @@ export default function VendorSearch() {
                 ) : null}
 
                 {selectedVendor.distance !== null &&
-                selectedVendor.distance !== undefined ? (
+                  selectedVendor.distance !== undefined ? (
                   <div className="vendor-info-item">
                     <span>Distance</span>
 
@@ -1225,8 +1229,8 @@ export default function VendorSearch() {
                       )
                         ? selectedVendor.subcategories
                         : String(
-                            selectedVendor.subcategories
-                          ).split("||")
+                          selectedVendor.subcategories
+                        ).split("||")
                     ).map((service, index) => (
                       <span
                         key={`${service}-${index}`}
@@ -1248,7 +1252,11 @@ export default function VendorSearch() {
           aria-label="Primary navigation"
         >
           {footerItems.map(
-            ({ label, path, icon: Icon }) => {
+            ({
+              label,
+              path,
+              icon: Icon,
+            }) => {
               const active =
                 isFooterActive(path);
 
@@ -1256,16 +1264,14 @@ export default function VendorSearch() {
                 <button
                   type="button"
                   key={path}
-                  className={`bottom-nav-item ${
-                    active ? "active" : ""
-                  }`}
+                  className={`bottom-nav-item ${active ? "active" : ""
+                    }`}
+                  aria-label={label}
                   aria-current={
                     active ? "page" : undefined
                   }
                   onClick={() => {
-                    if (
-                      location.pathname !== path
-                    ) {
+                    if (!active) {
                       navigate(path);
                     }
                   }}
@@ -1274,7 +1280,9 @@ export default function VendorSearch() {
                     <Icon />
                   </span>
 
-                  <span>{label}</span>
+                  <span className="bottom-nav-label">
+                    {label}
+                  </span>
                 </button>
               );
             }

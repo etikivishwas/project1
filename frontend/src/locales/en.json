@@ -1,0 +1,54 @@
+{
+  "common": {
+    "home": "Home",
+    "search": "Search",
+    "history": "History",
+    "account": "Account",
+    "cancel": "Cancel",
+    "loading": "Loading...",
+    "tryAgain": "Try again"
+  },
+  "settings": {
+    "title": "Settings & Privacy",
+    "loading": "Loading settings...",
+    "notifications": {
+      "title": "Notifications",
+      "push": "Push Notifications",
+      "pushDescription": "Alerts for new messages and leads",
+      "email": "Email Updates",
+      "emailDescription": "Weekly summaries and platform news"
+    },
+    "language": {
+      "title": "Language & Region",
+      "appLanguage": "App Language",
+      "description": "Select the preferred language for the user panel",
+      "savedOnDevice": "The selected language is saved on this device.",
+      "unsupported": "Please select a supported language.",
+      "changed": "Language preference changed to {{language}}."
+    },
+    "security": {
+      "title": "Account Security",
+      "changePassword": "Change Password",
+      "changePasswordDescription": "Update your login credentials",
+      "twoFactor": "Two-Factor Authentication",
+      "enabled": "Currently enabled",
+      "disabled": "Currently disabled"
+    },
+    "privacy": {
+      "title": "Privacy Settings",
+      "dataSharing": "Data Sharing",
+      "dataSharingDescription": "Manage how your data is used",
+      "profileVisibility": "Profile Visibility",
+      "public": "Public",
+      "private": "Private"
+    },
+    "delete": {
+      "button": "Delete Account",
+      "title": "Delete account?",
+      "description": "This permanently removes the account and cannot be undone.",
+      "password": "Current password",
+      "confirmation": "Type DELETE to confirm",
+      "deleting": "Deleting..."
+    }
+  }
+}

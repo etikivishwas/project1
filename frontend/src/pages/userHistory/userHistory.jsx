@@ -29,6 +29,7 @@ const footerItems = [
   { label: "Home", path: "/userScreen", icon: FiHome },
   { label: "Search", path: "/vendorSearch", icon: FiSearch },
   { label: "History", path: "/userHistory", icon: FiClock },
+  { label: "Account", path: "/userProfile", icon: FiUser },
 ];
 
 const getStoredUserId = () => {
@@ -151,11 +152,21 @@ export default function UserHistory() {
 
   const isFooterActive = (path) => {
     if (path === "/vendorSearch") {
-      return location.pathname.startsWith("/vendorSearch");
+      return location.pathname.startsWith(
+        "/vendorSearch"
+      );
     }
 
     if (path === "/userHistory") {
-      return location.pathname.startsWith("/userHistory");
+      return location.pathname.startsWith(
+        "/userHistory"
+      );
+    }
+
+    if (path === "/userProfile") {
+      return location.pathname.startsWith(
+        "/userProfile"
+      );
     }
 
     return location.pathname === path;
@@ -179,15 +190,6 @@ export default function UserHistory() {
               <strong>Milieu Global</strong>
               <small>Trusted local services</small>
             </span>
-          </button>
-
-          <button
-            type="button"
-            className="history-profile-button"
-            aria-label="Open profile"
-            onClick={() => navigate("/userProfile")}
-          >
-            <FiUser />
           </button>
         </header>
 
@@ -342,10 +344,7 @@ export default function UserHistory() {
                       : undefined
                   }
                   onClick={() => {
-                    if (
-                      location.pathname !==
-                      path
-                    ) {
+                    if (!active) {
                       navigate(path);
                     }
                   }}

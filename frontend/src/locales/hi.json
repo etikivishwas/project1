@@ -1,0 +1,54 @@
+{
+  "common": {
+    "home": "होम",
+    "search": "खोजें",
+    "history": "इतिहास",
+    "account": "खाता",
+    "cancel": "रद्द करें",
+    "loading": "लोड हो रहा है...",
+    "tryAgain": "फिर से प्रयास करें"
+  },
+  "settings": {
+    "title": "सेटिंग्स और गोपनीयता",
+    "loading": "सेटिंग्स लोड हो रही हैं...",
+    "notifications": {
+      "title": "सूचनाएं",
+      "push": "पुश सूचनाएं",
+      "pushDescription": "नए संदेशों और सेवा अपडेट के लिए अलर्ट",
+      "email": "ईमेल अपडेट",
+      "emailDescription": "साप्ताहिक सारांश और प्लेटफ़ॉर्म समाचार"
+    },
+    "language": {
+      "title": "भाषा और क्षेत्र",
+      "appLanguage": "ऐप की भाषा",
+      "description": "उपयोगकर्ता पैनल के लिए पसंदीदा भाषा चुनें",
+      "savedOnDevice": "चुनी गई भाषा इस डिवाइस पर सहेजी गई है।",
+      "unsupported": "कृपया समर्थित भाषा चुनें।",
+      "changed": "भाषा बदलकर {{language}} कर दी गई है।"
+    },
+    "security": {
+      "title": "खाता सुरक्षा",
+      "changePassword": "पासवर्ड बदलें",
+      "changePasswordDescription": "अपने लॉगिन विवरण अपडेट करें",
+      "twoFactor": "दो-चरणीय प्रमाणीकरण",
+      "enabled": "वर्तमान में चालू है",
+      "disabled": "वर्तमान में बंद है"
+    },
+    "privacy": {
+      "title": "गोपनीयता सेटिंग्स",
+      "dataSharing": "डेटा साझा करना",
+      "dataSharingDescription": "अपने डेटा के उपयोग को प्रबंधित करें",
+      "profileVisibility": "प्रोफ़ाइल दृश्यता",
+      "public": "सार्वजनिक",
+      "private": "निजी"
+    },
+    "delete": {
+      "button": "खाता हटाएं",
+      "title": "खाता हटाएं?",
+      "description": "यह खाता स्थायी रूप से हटा देगा और इसे वापस नहीं किया जा सकता।",
+      "password": "वर्तमान पासवर्ड",
+      "confirmation": "पुष्टि के लिए DELETE लिखें",
+      "deleting": "हटाया जा रहा है..."
+    }
+  }
+}

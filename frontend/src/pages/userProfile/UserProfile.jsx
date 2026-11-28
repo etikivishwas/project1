@@ -13,6 +13,7 @@ import {
   FiSearch,
   FiSettings,
   FiShield,
+  FiUser,
 } from "react-icons/fi";
 import { FaStore } from "react-icons/fa";
 import logo from "../../assets/logo.jpeg";
@@ -51,6 +52,7 @@ const footerItems = [
   { label: "Home", path: "/userScreen", icon: FiHome },
   { label: "Search", path: "/vendorSearch", icon: FiSearch },
   { label: "History", path: "/userHistory", icon: FiClock },
+  { label: "Account", path: "/userProfile", icon: FiUser },
 ];
 
 const getStoredToken = () =>
@@ -204,11 +206,21 @@ export default function UserProfile() {
 
   const isFooterActive = (path) => {
     if (path === "/vendorSearch") {
-      return location.pathname.startsWith("/vendorSearch");
+      return location.pathname.startsWith(
+        "/vendorSearch"
+      );
     }
 
     if (path === "/userHistory") {
-      return location.pathname.startsWith("/userHistory");
+      return location.pathname.startsWith(
+        "/userHistory"
+      );
+    }
+
+    if (path === "/userProfile") {
+      return location.pathname.startsWith(
+        "/userProfile"
+      );
     }
 
     return location.pathname === path;
@@ -365,28 +377,33 @@ export default function UserProfile() {
             </div>
           </section>
 
-          { <section className="vendor-cta">
+          <section className="vendor-cta">
             <span className="vendor-cta-icon">
               <FaStore />
             </span>
 
             <div className="vendor-cta-copy">
               <small>GROW YOUR BUSINESS</small>
+
               <h2>Join as a Vendor</h2>
+
               <p>
-                List services, reach nearby customers, and manage enquiries in
-                one place.
+                List services, reach nearby customers, and
+                manage enquiries in one place.
               </p>
             </div>
 
             <button
               type="button"
               className="vendor-get-started"
-              onClick={() => navigate("/vendorRegistration")}
+              onClick={() =>
+                navigate("/vendorRegistration")
+              }
             >
-              Get started <FiChevronRight />
+              Get started
+              <FiChevronRight />
             </button>
-          </section> }
+          </section>
 
           <button type="button" className="logout-button" onClick={handleLogout}>
             <FiLogOut />
@@ -398,29 +415,48 @@ export default function UserProfile() {
       </div>
 
       <div className="profile-bottom-viewport">
-        <nav className="profile-bottom-navigation" aria-label="Primary navigation">
-          {footerItems.map(({ label, path, icon: Icon }) => {
-            const active = isFooterActive(path);
+        <nav
+          className="profile-bottom-navigation"
+          aria-label="Primary navigation"
+        >
+          {footerItems.map(
+            ({
+              label,
+              path,
+              icon: Icon,
+            }) => {
+              const active =
+                isFooterActive(path);
 
-            return (
-              <button
-                type="button"
-                key={path}
-                className={`profile-nav-item ${active ? "active" : ""}`}
-                aria-current={active ? "page" : undefined}
-                onClick={() => {
-                  if (location.pathname !== path) {
-                    navigate(path);
+              return (
+                <button
+                  type="button"
+                  key={path}
+                  className={`profile-nav-item ${active ? "active" : ""
+                    }`}
+                  aria-label={label}
+                  aria-current={
+                    active
+                      ? "page"
+                      : undefined
                   }
-                }}
-              >
-                <span className="profile-nav-icon">
-                  <Icon />
-                </span>
-                <span>{label}</span>
-              </button>
-            );
-          })}
+                  onClick={() => {
+                    if (!active) {
+                      navigate(path);
+                    }
+                  }}
+                >
+                  <span className="profile-nav-icon">
+                    <Icon />
+                  </span>
+
+                  <span className="profile-nav-label">
+                    {label}
+                  </span>
+                </button>
+              );
+            }
+          )}
         </nav>
       </div>
     </>

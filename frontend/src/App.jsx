@@ -98,7 +98,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        
+
 
         <Route
           path="/userProfile"
@@ -109,14 +109,14 @@ function App() {
           }
         />
 
-      <Route
-  path="/savedProviders"
-  element={
-    <ProtectedRoute>
-      <SavedProviders />
-    </ProtectedRoute>
-  }
-/>
+        <Route
+          path="/savedProviders"
+          element={
+            <ProtectedRoute>
+              <SavedProviders />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/helpSupport"
@@ -189,13 +189,13 @@ function App() {
         <Route path="/vendor/:vendorId" element={<VendorDetails />} />
 
         <Route
-  path="/moreCategories"
-  element={
-    <ProtectedRoute>
-      <MoreCategories />
-    </ProtectedRoute>
-  }
-/>
+          path="/moreCategories"
+          element={
+            <ProtectedRoute>
+              <MoreCategories />
+            </ProtectedRoute>
+          }
+        />
         {/* =========================================
             UNKNOWN ROUTES
             ========================================= */}
