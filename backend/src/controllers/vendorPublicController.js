@@ -119,13 +119,13 @@ const parseSpecialHours = (value) => {
         openingTime: isClosed
           ? ""
           : normalizeSpecialTime(
-              entry?.openingTime ?? entry?.opening_time
-            ),
+            entry?.openingTime ?? entry?.opening_time
+          ),
         closingTime: isClosed
           ? ""
           : normalizeSpecialTime(
-              entry?.closingTime ?? entry?.closing_time
-            ),
+            entry?.closingTime ?? entry?.closing_time
+          ),
       };
     })
     .filter((entry) => entry.date)
@@ -369,7 +369,16 @@ const getVendorById = async (req, res) => {
 
 const createVendorBooking = async (req, res) => {
   const vendorId = Number(req.params.vendorId);
-  const userId = Number(req.user?.id);
+  const userIdValue =
+    req.user?.id ??
+    req.userId ??
+    null;
+
+  const userId =
+    userIdValue === null ||
+      userIdValue === undefined
+      ? null
+      : Number(userIdValue);
   const vendorServiceId = Number(req.body.vendorServiceId);
   const serviceDate = String(req.body.serviceDate || "").trim();
   const notes = String(req.body.notes || "").trim();
@@ -529,7 +538,152 @@ const createVendorBooking = async (req, res) => {
   }
 };
 
+const recordVendorInteraction = async (
+  req,
+  res
+) => {
+  const vendorId = Number(
+    req.params.vendorId
+  );
+
+  const userIdValue =
+    req.user?.id ??
+    req.userId ??
+    null;
+
+  const userId =
+    userIdValue === null ||
+      userIdValue === undefined
+      ? null
+      : Number(userIdValue);
+
+  const interactionType = String(
+    req.body?.interactionType || ""
+  )
+    .trim()
+    .toLowerCase();
+
+  const allowedInteractionTypes =
+    new Set([
+      "call",
+      "whatsapp",
+    ]);
+
+  if (
+    !Number.isInteger(vendorId) ||
+    vendorId <= 0
+  ) {
+    return res.status(400).json({
+      success: false,
+      message:
+        "A valid vendor ID is required.",
+    });
+  }
+
+  if (
+    !allowedInteractionTypes.has(
+      interactionType
+    )
+  ) {
+    return res.status(422).json({
+      success: false,
+      message:
+        "A valid interaction type is required.",
+    });
+  }
+
+  if (
+    userId !== null &&
+    (
+      !Number.isInteger(userId) ||
+      userId <= 0
+    )
+  ) {
+    return res.status(401).json({
+      success: false,
+      message:
+        "The user session is invalid.",
+    });
+  }
+
+  try {
+    const [vendorRows] =
+      await db.query(
+        `
+          SELECT id
+          FROM vendors
+          WHERE id = ?
+            AND is_active = 1
+          LIMIT 1
+        `,
+        [vendorId]
+      );
+
+    if (!vendorRows.length) {
+      return res.status(404).json({
+        success: false,
+        message:
+          "The vendor is unavailable.",
+      });
+    }
+
+    const [insertResult] =
+      await db.query(
+        `
+          INSERT INTO
+            vendor_customer_interactions
+          (
+            vendor_id,
+            user_id,
+            interaction_type,
+            source_page
+          )
+          VALUES (?, ?, ?, ?)
+        `,
+        [
+          vendorId,
+          userId,
+          interactionType,
+          "vendor_details",
+        ]
+      );
+
+    return res.status(201).json({
+      success: true,
+      message:
+        "Interaction recorded.",
+
+      data: {
+        interactionId:
+          insertResult.insertId,
+
+        vendorId,
+
+        interactionType,
+      },
+    });
+  } catch (error) {
+    console.error(
+      "Record vendor interaction error:",
+      error
+    );
+
+    return res.status(500).json({
+      success: false,
+      message:
+        "The interaction could not be recorded.",
+
+      error:
+        process.env.NODE_ENV ===
+          "development"
+          ? error.message
+          : undefined,
+    });
+  }
+};
+
 module.exports = {
   getVendorById,
   createVendorBooking,
+  recordVendorInteraction,
 };
