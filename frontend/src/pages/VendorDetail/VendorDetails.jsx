@@ -56,6 +56,129 @@ const readAccessToken = () =>
   sessionStorage.getItem("token") ||
   "";
 
+const readResponseData = async (
+  response
+) => {
+  const responseText =
+    await response.text();
+
+  if (!responseText) {
+    return {};
+  }
+
+  try {
+    return JSON.parse(
+      responseText
+    );
+  } catch {
+    return {
+      success: false,
+      message:
+        "The server returned an invalid response.",
+    };
+  }
+};
+
+const trackVendorInteraction = async ({
+  vendorId,
+  interactionType,
+}) => {
+  const numericVendorId =
+    Number(vendorId);
+
+  if (
+    !Number.isInteger(
+      numericVendorId
+    ) ||
+    numericVendorId <= 0
+  ) {
+    return false;
+  }
+
+  /*
+   * The user panel is allowed to record
+   * only Call and WhatsApp clicks.
+   *
+   * Payment and Bookings metrics are
+   * handled by the vendor panel.
+   */
+  const allowedTypes =
+    new Set([
+      "call",
+      "whatsapp",
+    ]);
+
+  if (
+    !allowedTypes.has(
+      interactionType
+    )
+  ) {
+    return false;
+  }
+
+  const accessToken =
+    readAccessToken();
+
+  if (!accessToken) {
+    return false;
+  }
+
+  try {
+    const response = await fetch(
+      `${API_URL}/api/vendor-directory/${numericVendorId}/interactions`,
+      {
+        method: "POST",
+
+        headers: {
+          Accept:
+            "application/json",
+
+          "Content-Type":
+            "application/json",
+
+          Authorization:
+            `Bearer ${accessToken}`,
+        },
+
+        body: JSON.stringify({
+          interactionType,
+        }),
+
+        keepalive: true,
+      }
+    );
+
+    const result =
+      await readResponseData(
+        response
+      );
+
+    if (
+      !response.ok ||
+      !result.success
+    ) {
+      throw new Error(
+        result.message ||
+        "Interaction tracking failed."
+      );
+    }
+
+    return true;
+  } catch (trackingError) {
+    console.error(
+      "Vendor interaction tracking error:",
+      trackingError
+    );
+
+    /*
+     * Tracking failure must not block
+     * Call or WhatsApp.
+     */
+    return false;
+  }
+};
+
+
 const getPhoneHref = (phone) => {
   const digits = String(phone || "").replace(/\D/g, "");
 
@@ -74,23 +197,6 @@ const getPhoneHref = (phone) => {
   }
 
   return `tel:+${digits}`;
-};
-
-const readResponseData = async (response) => {
-  const responseText = await response.text();
-
-  if (!responseText) {
-    return {};
-  }
-
-  try {
-    return JSON.parse(responseText);
-  } catch {
-    return {
-      success: false,
-      message: "The server returned an invalid response.",
-    };
-  }
 };
 
 const getVendorInitial = (vendorName) => {
@@ -647,12 +753,25 @@ export default function VendorDetails() {
     }
   };
 
+  const handleCallVendor = () => {
+    const currentVendorId =
+      vendor?.id || vendorId;
 
+    void trackVendorInteraction({
+      vendorId: currentVendorId,
+      interactionType: "call",
+    });
+
+    scheduleExperiencePopup();
+  };
 
   const whatsappVendor = () => {
-    const normalizedNumber = String(
-      vendor?.whatsapp || vendor?.phone || ""
-    ).replace(/\D/g, "");
+    const normalizedNumber =
+      String(
+        vendor?.whatsapp ||
+        vendor?.phone ||
+        ""
+      ).replace(/\D/g, "");
 
     if (!normalizedNumber) {
       return;
@@ -662,6 +781,14 @@ export default function VendorDetails() {
       normalizedNumber.length === 10
         ? `91${normalizedNumber}`
         : normalizedNumber;
+
+    const currentVendorId =
+      vendor?.id || vendorId;
+
+    void trackVendorInteraction({
+      vendorId: currentVendorId,
+      interactionType: "whatsapp",
+    });
 
     scheduleExperiencePopup();
 
@@ -830,7 +957,23 @@ export default function VendorDetails() {
                   <button
                     type="button"
                     className="vd-service"
-                    key={service.id || `${service.name}-${index}`}
+                    key={
+                      service.id ||
+                      `${service.name}-${index}`
+                    }
+                    onClick={() => {
+                      if (isBookable) {
+                        openBooking(
+                          service.id
+                        );
+                      }
+                    }}
+                    disabled={!isBookable}
+                    aria-label={
+                      isBookable
+                        ? `Book ${service.name}`
+                        : `${service.name} is available by quote`
+                    }
                   >
                     <span className="vd-service-copy">
                       <strong>{service.name}</strong>
@@ -979,8 +1122,8 @@ export default function VendorDetails() {
                     return (
                       <article
                         className={`vd-special-hours-item ${isToday
-                            ? "today"
-                            : ""
+                          ? "today"
+                          : ""
                           } ${entry.isClosed
                             ? "closed"
                             : ""
@@ -1097,7 +1240,8 @@ export default function VendorDetails() {
 
       <div className="vd-actionbar">
         <a
-          className={`call ${!hasPhone ? "disabled" : ""}`}
+          className={`call ${!hasPhone ? "disabled" : ""
+            }`}
           href={phoneHref || undefined}
           aria-disabled={!hasPhone}
           onClick={(event) => {
@@ -1106,7 +1250,7 @@ export default function VendorDetails() {
               return;
             }
 
-            scheduleExperiencePopup();
+            handleCallVendor();
           }}
         >
           <FiPhone />
