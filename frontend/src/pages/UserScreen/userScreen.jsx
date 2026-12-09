@@ -14,6 +14,8 @@ import {
   FiSearch,
   FiStar,
   FiUser,
+  FiMic,
+  FiMicOff,
 } from "react-icons/fi";
 import {
   FaBolt,
@@ -154,6 +156,8 @@ export default function UserScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef(null);
   const [searchHistory, setSearchHistory] = useState([]);
   const [searchHistoryLoading, setSearchHistoryLoading] = useState(false);
   const [searchHistoryOpen, setSearchHistoryOpen] =
@@ -965,6 +969,84 @@ export default function UserScreen() {
     return location.pathname === path;
   };
 
+  const startVoiceSearch = () => {
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      alert("Voice search is not supported in this browser.");
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+
+    recognitionRef.current = recognition;
+
+    setIsListening(true);
+
+    recognition.start();
+
+    recognition.onresult = (event) => {
+      const transcript =
+        event.results[0][0].transcript;
+
+      setSearch(transcript);
+
+      setSearchHistoryOpen(false);
+
+      // Automatically perform search
+      navigate(
+        `/vendorSearch?search=${encodeURIComponent(
+          transcript
+        )}`
+      );
+    };
+
+    recognition.onerror = (error) => {
+      console.error(
+        "Voice search error:",
+        error
+      );
+      setIsListening(false);
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+  };
+
+  useEffect(() => {
+  const container = categoryScrollRef.current;
+
+  if (!container) return;
+
+  const handleWheel = (event) => {
+    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+      window.scrollBy({
+        top: event.deltaY,
+        behavior: "auto",
+      });
+    }
+  };
+
+  container.addEventListener("wheel", handleWheel, {
+    passive: true,
+  });
+
+  return () => {
+    container.removeEventListener(
+      "wheel",
+      handleWheel
+    );
+  };
+}, []);
+
+
   // ---------------------------------------------------------
   // RENDER
   // ---------------------------------------------------------
@@ -1044,13 +1126,18 @@ export default function UserScreen() {
 
               <button
                 type="button"
+                className={`voice-search-button ${isListening ? "listening" : ""
+                  }`}
+                onClick={startVoiceSearch}
+                aria-label="Voice Search"
+              >
+                {isListening ? <FiMicOff /> : <FiMic />}
+              </button>
+
+              <button
+                type="button"
                 className="home-favourites-button"
                 onPointerDown={(event) => {
-                  /*
-                   * Prevent the document-level mousedown
-                   * handler from treating this as an
-                   * outside search click.
-                   */
                   event.stopPropagation();
                 }}
                 onMouseDown={(event) => {
