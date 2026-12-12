@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { googleLogin, login } from "../../api.js";
-import logo from "../../assets/logo.jpeg";
 import "./Login.css";
 
 export default function Login() {
@@ -42,37 +41,37 @@ export default function Login() {
   };
 
   useEffect(() => {
-  const existingToken =
-    localStorage.getItem("token") || sessionStorage.getItem("token");
+    const existingToken =
+      localStorage.getItem("token") || sessionStorage.getItem("token");
 
-  if (existingToken) {
-    navigate("/userScreen", { replace: true });
-    return;
-  }
+    if (existingToken) {
+      navigate("/userScreen", { replace: true });
+      return;
+    }
 
-  if (!window.google || !googleBtnRef.current) {
-    return;
-  }
+    if (!window.google || !googleBtnRef.current) {
+      return;
+    }
 
-  if (googleInitializedRef.current) {
-    return;
-  }
+    if (googleInitializedRef.current) {
+      return;
+    }
 
-  googleInitializedRef.current = true;
+    googleInitializedRef.current = true;
 
-  window.google.accounts.id.initialize({
-    client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-    callback: handleGoogleResponse,
-  });
+    window.google.accounts.id.initialize({
+      client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+      callback: handleGoogleResponse,
+    });
 
-  window.google.accounts.id.renderButton(googleBtnRef.current, {
-    theme: "outline",
-    size: "large",
-    width: Math.min(window.innerWidth - 64, 416),
-    text: "continue_with",
-    shape: "rectangular",
-  });
-}, []);
+    window.google.accounts.id.renderButton(googleBtnRef.current, {
+      theme: "outline",
+      size: "large",
+      width: Math.min(window.innerWidth - 64, 416),
+      text: "continue_with",
+      shape: "rectangular",
+    });
+  }, []);
 
   const validate = () => {
     const nextErrors = {};
@@ -134,18 +133,20 @@ export default function Login() {
           <div className="login-logo-shell">
             <img
               className="login-logo"
-              src={logo}
-              alt="Milieu Global"
+              src="/LOGO.svg"
+              alt="TEDOBIZ"
             />
           </div>
 
           <div>
-            <p className="login-eyebrow">MILIEU GLOBAL</p>
+            <p className="login-eyebrow">TEDOBIZ</p>
+
             <h1 id="login-title" className="login-title">
               Welcome back
             </h1>
+
             <p className="login-subtitle">
-              Log in to find and connect with verified service providers.
+              Business operations platform for trusted service providers and customers.
             </p>
           </div>
         </header>

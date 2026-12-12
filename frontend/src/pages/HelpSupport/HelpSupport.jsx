@@ -12,7 +12,6 @@ import {
   FiSearch,
   FiX,
 } from "react-icons/fi";
-import logo from "../../assets/logo.jpeg";
 import "./HelpSupport.css";
 
 const faqs = [
@@ -148,8 +147,22 @@ export default function HelpSupport() {
           </button>
 
           <div className="help-header-brand">
-            <img src={logo} alt="Milieu Global" />
-            <span>Help & Support</span>
+            <span className="help-logo">
+              <img
+                src="/LOGO.svg"
+                alt="TEDOBIZ"
+              />
+            </span>
+
+            <div className="help-brand-copy">
+              <small>
+                TEDOBIZ ACCOUNT
+              </small>
+
+              <strong>
+                Help & Support
+              </strong>
+            </div>
           </div>
 
           <span className="help-header-spacer" />

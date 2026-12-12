@@ -10,7 +10,6 @@ import {
   FiPhone,
 } from "react-icons/fi";
 import { FaStore, FaWhatsapp } from "react-icons/fa";
-import logo from "../../assets/logo.jpeg";
 import "./VendorRegistration.css";
 
 const readSessionData = (key) => {
@@ -221,8 +220,22 @@ export default function VendorRegistration() {
           </button>
 
           <div className="vendor-step2-brand">
-            <img src={logo} alt="Milieu Global" />
-            <span>Vendor Registration</span>
+
+            <span className="vendor-step2-logo">
+              <img
+                src="/LOGO.svg"
+                alt="TEDOBIZ"
+              />
+            </span>
+
+            <div className="vendor-step2-brand-copy">
+              <small>
+                TEDOBIZ VENDORS
+              </small>
+              <strong>
+                Vendor Registration
+              </strong>
+            </div>
           </div>
 
           <span className="vendor-step2-header-spacer" />
@@ -309,9 +322,8 @@ export default function VendorRegistration() {
               <div className="vendor-step2-group">
                 <label htmlFor="whatsapp">WhatsApp number</label>
                 <div
-                  className={`vendor-step2-input-shell vendor-step2-mobile ${
-                    errors.whatsapp ? "invalid" : ""
-                  }`}
+                  className={`vendor-step2-input-shell vendor-step2-mobile ${errors.whatsapp ? "invalid" : ""
+                    }`}
                 >
                   <FaWhatsapp />
                   <span className="vendor-step2-country-code">+91</span>
@@ -351,9 +363,8 @@ export default function VendorRegistration() {
               <div className="vendor-step2-group vendor-step2-last-group">
                 <label htmlFor="email">Email address</label>
                 <div
-                  className={`vendor-step2-input-shell ${
-                    errors.email ? "invalid" : ""
-                  }`}
+                  className={`vendor-step2-input-shell ${errors.email ? "invalid" : ""
+                    }`}
                 >
                   <FiMail />
                   <input
@@ -389,9 +400,8 @@ export default function VendorRegistration() {
               <div className="vendor-step2-group">
                 <label htmlFor="address">Full street address</label>
                 <div
-                  className={`vendor-step2-input-shell ${
-                    errors.address ? "invalid" : ""
-                  }`}
+                  className={`vendor-step2-input-shell ${errors.address ? "invalid" : ""
+                    }`}
                 >
                   <FiMapPin />
                   <input
@@ -416,9 +426,8 @@ export default function VendorRegistration() {
                 <div className="vendor-step2-group">
                   <label htmlFor="city">City</label>
                   <div
-                    className={`vendor-step2-input-shell ${
-                      errors.city ? "invalid" : ""
-                    }`}
+                    className={`vendor-step2-input-shell ${errors.city ? "invalid" : ""
+                      }`}
                   >
                     <input
                       id="city"
@@ -441,9 +450,8 @@ export default function VendorRegistration() {
                 <div className="vendor-step2-group">
                   <label htmlFor="state">State / region</label>
                   <div
-                    className={`vendor-step2-input-shell ${
-                      errors.state ? "invalid" : ""
-                    }`}
+                    className={`vendor-step2-input-shell ${errors.state ? "invalid" : ""
+                      }`}
                   >
                     <input
                       id="state"

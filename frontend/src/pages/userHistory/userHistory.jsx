@@ -11,7 +11,6 @@ import {
   FiSearch,
   FiUser,
 } from "react-icons/fi";
-import logo from "../../assets/logo.jpeg";
 import "./userHistory.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "";
@@ -180,15 +179,18 @@ export default function UserHistory() {
             type="button"
             className="history-brand"
             onClick={() => navigate("/userScreen")}
-            aria-label="Milieu Global home"
+            aria-label="TEDOBIZ home"
           >
             <span className="history-logo">
-              <img src={logo} alt="Milieu Global" />
+              <img
+                src="/LOGO.svg"
+                alt="TEDOBIZ"
+              />
             </span>
 
             <span className="history-brand-copy">
-              <strong>Milieu Global</strong>
-              <small>Trusted local services</small>
+              <small>TEDOBIZ SERVICES</small>
+              <strong>Service History</strong>
             </span>
           </button>
         </header>

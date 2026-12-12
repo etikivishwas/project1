@@ -15,7 +15,6 @@ import {
   FiUser,
   FiX,
 } from "react-icons/fi";
-import logo from "../../assets/logo.jpeg";
 import "./VendorSearch.css";
 import { FaWhatsapp } from "react-icons/fa";
 
@@ -551,12 +550,19 @@ export default function VendorSearch() {
           </button>
 
           <div className="vendor-search-brand">
-            <img src={logo} alt="Milieu Global" />
+
+            <span className="vendor-search-logo">
+              <img
+                src="/LOGO.svg"
+                alt="TEDOBIZ"
+              />
+            </span>
 
             <div>
-              <small>DISCOVER SERVICES</small>
+              <small>TEDOBIZ SERVICES</small>
               <strong>Search Providers</strong>
             </div>
+
           </div>
         </header>
 

@@ -16,7 +16,6 @@ import {
   FiUser,
 } from "react-icons/fi";
 import { FaStore } from "react-icons/fa";
-import logo from "../../assets/logo.jpeg";
 import "./UserProfile.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "";
@@ -239,8 +238,19 @@ export default function UserProfile() {
             <FiArrowLeft />
           </button>
           <div className="profile-header-brand">
-            <img src={logo} alt="Milieu Global" />
-            <span>My Profile</span>
+
+            <span className="profile-logo">
+              <img
+                src="/LOGO.svg"
+                alt="TEDOBIZ"
+              />
+            </span>
+
+            <div className="profile-brand-copy">
+              <small>TEDOBIZ ACCOUNT</small>
+              <strong>My Profile</strong>
+            </div>
+
           </div>
           <span className="profile-header-spacer" />
         </header>
@@ -269,8 +279,19 @@ export default function UserProfile() {
             <FiArrowLeft />
           </button>
           <div className="profile-header-brand">
-            <img src={logo} alt="Milieu Global" />
-            <span>My Profile</span>
+
+            <span className="profile-logo">
+              <img
+                src="/LOGO.svg"
+                alt="TEDOBIZ"
+              />
+            </span>
+
+            <div className="profile-brand-copy">
+              <small>TEDOBIZ ACCOUNT</small>
+              <strong>My Profile</strong>
+            </div>
+
           </div>
           <span className="profile-header-spacer" />
         </header>
@@ -305,8 +326,16 @@ export default function UserProfile() {
           </button>
 
           <div className="profile-header-brand">
-            <img src={logo} alt="Milieu Global" />
-            <span>My Profile</span>
+            <span className="profile-logo">
+              <img
+                src="/LOGO.svg"
+                alt="TEDOBIZ"
+              />
+            </span>
+            <div className="profile-brand-copy">
+              <small>TEDOBIZ ACCOUNT</small>
+              <strong>My Profile</strong>
+            </div>
           </div>
 
           <span className="profile-header-spacer" />

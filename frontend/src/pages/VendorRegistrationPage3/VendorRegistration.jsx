@@ -19,7 +19,6 @@ import {
   FiX,
 } from "react-icons/fi";
 import { FaStore } from "react-icons/fa";
-import logo from "../../assets/logo.jpeg";
 import "./VendorRegistration.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "";
@@ -103,14 +102,14 @@ export default function VendorRegistration() {
       Boolean(formData.aboutBusiness.trim() && formData.experience),
       Boolean(
         selectedServices.length &&
-          formData.minPrice !== "" &&
-          formData.maxPrice !== ""
+        formData.minPrice !== "" &&
+        formData.maxPrice !== ""
       ),
       Boolean(formData.openingTime && formData.closingTime),
       Boolean(
         formData.loginEmail.trim() &&
-          formData.password &&
-          formData.confirmPassword
+        formData.password &&
+        formData.confirmPassword
       ),
     ];
 
@@ -504,14 +503,14 @@ export default function VendorRegistration() {
 
         const validationSummary = result.errors
           ? Object.values(result.errors)
-              .filter((message) => typeof message === "string")
-              .join(" ")
+            .filter((message) => typeof message === "string")
+            .join(" ")
           : "";
 
         throw new Error(
           validationSummary ||
-            result.message ||
-            `Registration failed with status ${response.status}.`
+          result.message ||
+          `Registration failed with status ${response.status}.`
         );
       }
 
@@ -540,7 +539,7 @@ export default function VendorRegistration() {
         requestError instanceof TypeError
           ? "Could not connect to the backend. Confirm that the backend is running."
           : requestError.message ||
-              "Vendor registration could not be completed."
+          "Vendor registration could not be completed."
       );
     } finally {
       setIsSubmitting(false);
@@ -561,10 +560,22 @@ export default function VendorRegistration() {
           </button>
 
           <div className="vendor-step3-brand">
-            <img src={logo} alt="Milieu Global" />
-            <span>Vendor Registration</span>
-          </div>
+            <span className="vendor-step3-logo">
+              <img
+                src="/LOGO.svg"
+                alt="TEDOBIZ"
+              />
+            </span>
 
+            <div className="vendor-step3-brand-copy">
+              <small>
+                TEDOBIZ VENDORS
+              </small>
+              <strong>
+                Vendor Registration
+              </strong>
+            </div>
+          </div>
           <span className="vendor-step3-header-spacer" />
         </header>
 
@@ -668,9 +679,8 @@ export default function VendorRegistration() {
                 />
 
                 <div
-                  className={`vendor-step3-upload ${
-                    isDragging ? "dragging" : ""
-                  } ${logoPreview ? "has-preview" : ""}`}
+                  className={`vendor-step3-upload ${isDragging ? "dragging" : ""
+                    } ${logoPreview ? "has-preview" : ""}`}
                   role="button"
                   tabIndex={0}
                   onClick={() => fileInputRef.current?.click()}
@@ -765,9 +775,8 @@ export default function VendorRegistration() {
               <div className="vendor-step3-group">
                 <label htmlFor="experience">Years of experience</label>
                 <div
-                  className={`vendor-step3-select-shell ${
-                    errors.experience ? "invalid" : ""
-                  }`}
+                  className={`vendor-step3-select-shell ${errors.experience ? "invalid" : ""
+                    }`}
                 >
                   <select
                     id="experience"
@@ -801,9 +810,8 @@ export default function VendorRegistration() {
                     <button
                       type="button"
                       key={service}
-                      className={`vendor-step3-service-chip ${
-                        selectedServices.includes(service) ? "selected" : ""
-                      }`}
+                      className={`vendor-step3-service-chip ${selectedServices.includes(service) ? "selected" : ""
+                        }`}
                       onClick={() => toggleService(service)}
                     >
                       {selectedServices.includes(service) && <FiCheck />}
@@ -867,9 +875,8 @@ export default function VendorRegistration() {
                 <div className="vendor-step3-group">
                   <label htmlFor="minPrice">Minimum price</label>
                   <div
-                    className={`vendor-step3-price-shell ${
-                      errors.minPrice ? "invalid" : ""
-                    }`}
+                    className={`vendor-step3-price-shell ${errors.minPrice ? "invalid" : ""
+                      }`}
                   >
                     <span>₹</span>
                     <input
@@ -893,9 +900,8 @@ export default function VendorRegistration() {
                 <div className="vendor-step3-group">
                   <label htmlFor="maxPrice">Maximum price</label>
                   <div
-                    className={`vendor-step3-price-shell ${
-                      errors.maxPrice ? "invalid" : ""
-                    }`}
+                    className={`vendor-step3-price-shell ${errors.maxPrice ? "invalid" : ""
+                      }`}
                   >
                     <span>₹</span>
                     <input
@@ -921,9 +927,8 @@ export default function VendorRegistration() {
                 <div className="vendor-step3-group vendor-step3-last-group">
                   <label htmlFor="openingTime">Opening time</label>
                   <div
-                    className={`vendor-step3-time-shell ${
-                      errors.openingTime ? "invalid" : ""
-                    }`}
+                    className={`vendor-step3-time-shell ${errors.openingTime ? "invalid" : ""
+                      }`}
                   >
                     <FiClock />
                     <input
@@ -944,9 +949,8 @@ export default function VendorRegistration() {
                 <div className="vendor-step3-group vendor-step3-last-group">
                   <label htmlFor="closingTime">Closing time</label>
                   <div
-                    className={`vendor-step3-time-shell ${
-                      errors.closingTime ? "invalid" : ""
-                    }`}
+                    className={`vendor-step3-time-shell ${errors.closingTime ? "invalid" : ""
+                      }`}
                   >
                     <FiClock />
                     <input
@@ -980,9 +984,8 @@ export default function VendorRegistration() {
               <div className="vendor-step3-group">
                 <label htmlFor="loginEmail">Login email</label>
                 <div
-                  className={`vendor-step3-input-shell ${
-                    errors.loginEmail ? "invalid" : ""
-                  }`}
+                  className={`vendor-step3-input-shell ${errors.loginEmail ? "invalid" : ""
+                    }`}
                 >
                   <FiMail />
                   <input
@@ -1008,9 +1011,8 @@ export default function VendorRegistration() {
               <div className="vendor-step3-group">
                 <label htmlFor="password">Password</label>
                 <div
-                  className={`vendor-step3-input-shell ${
-                    errors.password ? "invalid" : ""
-                  }`}
+                  className={`vendor-step3-input-shell ${errors.password ? "invalid" : ""
+                    }`}
                 >
                   <FiLock />
                   <input
@@ -1044,9 +1046,8 @@ export default function VendorRegistration() {
               <div className="vendor-step3-group vendor-step3-last-group">
                 <label htmlFor="confirmPassword">Confirm password</label>
                 <div
-                  className={`vendor-step3-input-shell ${
-                    errors.confirmPassword ? "invalid" : ""
-                  }`}
+                  className={`vendor-step3-input-shell ${errors.confirmPassword ? "invalid" : ""
+                    }`}
                 >
                   <FiLock />
                   <input

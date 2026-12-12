@@ -22,8 +22,6 @@ import {
   FiStar,
   FiUser,
 } from "react-icons/fi";
-
-import logo from "../../assets/logo.jpeg";
 import "./savedProviders.css";
 
 const API_URL = (
@@ -104,11 +102,10 @@ const getImageUrl = (imagePath) => {
     return normalizedPath;
   }
 
-  return `${API_URL}${
-    normalizedPath.startsWith("/")
+  return `${API_URL}${normalizedPath.startsWith("/")
       ? ""
       : "/"
-  }${normalizedPath}`;
+    }${normalizedPath}`;
 };
 
 function VendorImage({
@@ -173,12 +170,12 @@ const normalizeVendor = (vendor) => ({
 
   isVerified: Boolean(
     vendor.isVerified ??
-      vendor.is_verified
+    vendor.is_verified
   ),
 
   isPremium: Boolean(
     vendor.isPremium ??
-      vendor.is_premium
+    vendor.is_premium
   ),
 
   imageUrl:
@@ -240,15 +237,15 @@ export default function SavedProviders() {
         ) {
           throw new Error(
             result.message ||
-              "Failed to load saved providers."
+            "Failed to load saved providers."
           );
         }
 
         const savedVendors =
           Array.isArray(result.data)
             ? result.data.map(
-                normalizeVendor
-              )
+              normalizeVendor
+            )
             : [];
 
         setVendors(savedVendors);
@@ -260,7 +257,7 @@ export default function SavedProviders() {
 
         setError(
           requestError.message ||
-            "Unable to load saved providers."
+          "Unable to load saved providers."
         );
       } finally {
         setLoading(false);
@@ -316,7 +313,7 @@ export default function SavedProviders() {
         ) {
           throw new Error(
             result.message ||
-              "Failed to remove the saved provider."
+            "Failed to remove the saved provider."
           );
         }
 
@@ -330,7 +327,7 @@ export default function SavedProviders() {
       } catch (requestError) {
         setError(
           requestError.message ||
-            "Unable to remove the saved provider."
+          "Unable to remove the saved provider."
         );
       } finally {
         setRemovingId(null);
@@ -340,8 +337,8 @@ export default function SavedProviders() {
   const contactVendor = (vendor) => {
     const normalizedNumber = String(
       vendor.whatsapp ||
-        vendor.phone ||
-        ""
+      vendor.phone ||
+      ""
     ).replace(/\D/g, "");
 
     if (normalizedNumber) {
@@ -412,19 +409,23 @@ export default function SavedProviders() {
           </button>
 
           <div className="saved-providers-brand">
-            <img
-              src={logo}
-              alt="Tedo Bizz"
-            />
+            <span className="saved-logo">
+              <img
+                src="/LOGO.svg"
+                alt="TEDOBIZ"
+              />
+            </span>
 
-            <div>
+            <div className="saved-brand-copy">
+
               <small>
-                YOUR FAVOURITES
+                TEDOBIZ ACCOUNT
               </small>
 
               <strong>
                 Saved Providers
               </strong>
+
             </div>
           </div>
 
@@ -546,7 +547,7 @@ export default function SavedProviders() {
                     onKeyDown={(event) => {
                       if (
                         event.key ===
-                          "Enter" ||
+                        "Enter" ||
                         event.key === " "
                       ) {
                         event.preventDefault();
@@ -575,7 +576,7 @@ export default function SavedProviders() {
                       aria-label={`Remove ${vendor.name} from favourites`}
                     >
                       {removingId ===
-                      vendor.id ? (
+                        vendor.id ? (
                         <FiRefreshCw className="saved-button-spinner" />
                       ) : (
                         <FiHeart
@@ -661,9 +662,8 @@ export default function SavedProviders() {
                 <button
                   type="button"
                   key={path}
-                  className={`saved-nav-item ${
-                    active ? "active" : ""
-                  }`}
+                  className={`saved-nav-item ${active ? "active" : ""
+                    }`}
                   aria-label={label}
                   aria-current={
                     active
@@ -673,9 +673,9 @@ export default function SavedProviders() {
                   onClick={() => {
                     if (
                       path ===
-                        "/userProfile" &&
+                      "/userProfile" &&
                       location.pathname !==
-                        "/userProfile"
+                      "/userProfile"
                     ) {
                       navigate(
                         "/userProfile"

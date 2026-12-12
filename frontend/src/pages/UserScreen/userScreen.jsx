@@ -26,7 +26,6 @@ import {
   FaTruckMoving,
   FaWrench,
 } from "react-icons/fa";
-import logo from "../../assets/logo.jpeg";
 import "./userScreen.css";
 import {
   saveUserLocation,
@@ -1021,30 +1020,30 @@ export default function UserScreen() {
   };
 
   useEffect(() => {
-  const container = categoryScrollRef.current;
+    const container = categoryScrollRef.current;
 
-  if (!container) return;
+    if (!container) return;
 
-  const handleWheel = (event) => {
-    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-      window.scrollBy({
-        top: event.deltaY,
-        behavior: "auto",
-      });
-    }
-  };
+    const handleWheel = (event) => {
+      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+        window.scrollBy({
+          top: event.deltaY,
+          behavior: "auto",
+        });
+      }
+    };
 
-  container.addEventListener("wheel", handleWheel, {
-    passive: true,
-  });
+    container.addEventListener("wheel", handleWheel, {
+      passive: true,
+    });
 
-  return () => {
-    container.removeEventListener(
-      "wheel",
-      handleWheel
-    );
-  };
-}, []);
+    return () => {
+      container.removeEventListener(
+        "wheel",
+        handleWheel
+      );
+    };
+  }, []);
 
 
   // ---------------------------------------------------------
@@ -1067,18 +1066,17 @@ export default function UserScreen() {
           >
             <span className="brand-logo">
               <img
-                src={logo}
-                alt="Tezo Bizz"
+                src="/LOGO.svg"
+                alt="TEDOBIZ"
               />
             </span>
 
             <span className="brand-content">
 
               <span className="brand-copy">
-                <strong>TEDO BIZZ</strong>
+                <strong>TEDOBIZZ</strong>
 
               </span>
-
               <span className="header-location">
                 <FiMapPin
                   className="header-location-icon"

@@ -10,9 +10,9 @@ import {
   FiPhone,
   FiRefreshCw,
   FiUser,
+  FiSearch,
 } from "react-icons/fi";
 import { FaStore } from "react-icons/fa";
-import logo from "../../assets/logo.jpeg";
 import "./VendorRegistration.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "";
@@ -59,6 +59,8 @@ export default function VendorRegistration() {
   const [formData, setFormData] = useState(initialFormData);
   const [errors, setErrors] = useState({});
   const [categories, setCategories] = useState([]);
+  const [categorySearch, setCategorySearch] = useState("");
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [categoryError, setCategoryError] = useState("");
 
@@ -136,7 +138,7 @@ export default function VendorRegistration() {
       if (!response.ok) {
         throw new Error(
           result?.message ||
-            `Could not load categories. Status: ${response.status}`
+          `Could not load categories. Status: ${response.status}`
         );
       }
 
@@ -152,7 +154,7 @@ export default function VendorRegistration() {
       setCategories([]);
       setCategoryError(
         requestError.message ||
-          "Categories could not be loaded. Please try again."
+        "Categories could not be loaded. Please try again."
       );
     } finally {
       setLoadingCategories(false);
@@ -251,6 +253,12 @@ export default function VendorRegistration() {
       ? "Categories unavailable"
       : "Select a category";
 
+  const filteredCategories = categories.filter((category) =>
+    category.name
+      .toLowerCase()
+      .includes(categorySearch.toLowerCase())
+  );
+
   return (
     <div className="vendor-registration-page">
       <div className="vendor-registration-container">
@@ -265,8 +273,22 @@ export default function VendorRegistration() {
           </button>
 
           <div className="vendor-registration-brand">
-            <img src={logo} alt="Milieu Global" />
-            <span>Vendor Registration</span>
+            <span className="vendor-brand-logo">
+              <img
+                src="/LOGO.svg"
+                alt="TEDOBIZ"
+              />
+            </span>
+
+            <div className="vendor-brand-copy">
+              <small>
+                TEDOBIZ VENDORS
+              </small>
+
+              <strong>
+                Vendor Registration
+              </strong>
+            </div>
           </div>
 
           <span className="vendor-header-spacer" />
@@ -278,7 +300,7 @@ export default function VendorRegistration() {
             <span className="vendor-hero-icon">
               <FaStore />
             </span>
-            <small>GROW WITH MILIEU GLOBAL</small>
+            <small>GROW WITH TEDOBIZ</small>
             <h1>Tell us about your business</h1>
             <p>
               Add the essential business details to begin the vendor
@@ -329,9 +351,8 @@ export default function VendorRegistration() {
               <div className="vendor-form-group">
                 <label htmlFor="businessName">Business name</label>
                 <div
-                  className={`vendor-input-shell ${
-                    errors.businessName ? "invalid" : ""
-                  }`}
+                  className={`vendor-input-shell ${errors.businessName ? "invalid" : ""
+                    }`}
                 >
                   <FiBriefcase />
                   <input
@@ -356,9 +377,8 @@ export default function VendorRegistration() {
               <div className="vendor-form-group">
                 <label htmlFor="ownerName">Owner name</label>
                 <div
-                  className={`vendor-input-shell ${
-                    errors.ownerName ? "invalid" : ""
-                  }`}
+                  className={`vendor-input-shell ${errors.ownerName ? "invalid" : ""
+                    }`}
                 >
                   <FiUser />
                   <input
@@ -383,9 +403,8 @@ export default function VendorRegistration() {
               <div className="vendor-form-group">
                 <label htmlFor="mobileNumber">Mobile number</label>
                 <div
-                  className={`vendor-input-shell vendor-mobile-input ${
-                    errors.mobileNumber ? "invalid" : ""
-                  }`}
+                  className={`vendor-input-shell vendor-mobile-input ${errors.mobileNumber ? "invalid" : ""
+                    }`}
                 >
                   <FiPhone />
                   <span className="vendor-country-code">+91</span>
@@ -412,30 +431,91 @@ export default function VendorRegistration() {
               <div className="vendor-form-group">
                 <label htmlFor="category">Service category</label>
                 <div
-                  className={`vendor-input-shell vendor-select-wrapper ${
-                    errors.category ? "invalid" : ""
-                  }`}
+                  className={`vendor-input-shell vendor-custom-dropdown ${errors.category ? "invalid" : ""
+                    }`}
                 >
                   <FaStore />
-                  <select
-                    id="category"
-                    name="category"
-                    value={formData.category}
-                    onChange={handleChange}
-                    disabled={loadingCategories || Boolean(categoryError)}
-                    aria-invalid={Boolean(errors.category)}
+
+                  <button
+                    type="button"
+                    className="vendor-dropdown-trigger"
+                    onClick={() =>
+                      setCategoryDropdownOpen(
+                        !categoryDropdownOpen
+                      )
+                    }
                   >
-                    <option value="">{categoryPlaceholder}</option>
-                    {categories.map((category) => (
-                      <option
-                        key={String(category.id)}
-                        value={String(category.id)}
-                      >
-                        {category.name}
-                      </option>
-                    ))}
-                  </select>
+                    {formData.category
+                      ? categories.find(
+                        (c) =>
+                          String(c.id) ===
+                          String(formData.category)
+                      )?.name
+                      : categoryPlaceholder}
+                  </button>
+
                   <FiChevronDown className="vendor-select-icon" />
+
+                  {categoryDropdownOpen && (
+                    <div className="vendor-dropdown-menu">
+
+                      <div className="vendor-search-box">
+                        <FiSearch />
+
+                        <input
+                          type="text"
+                          className="vendor-category-search"
+                          placeholder="Search category..."
+                          value={categorySearch}
+                          onChange={(e) =>
+                            setCategorySearch(e.target.value)
+                          }
+                        />
+                      </div>
+
+                      <div className="vendor-dropdown-list">
+                        {filteredCategories.map(
+                          (category) => (
+                            <button
+                              type="button"
+                              key={category.id}
+                              className="vendor-dropdown-item"
+                              onClick={() => {
+                                setFormData(
+                                  (current) => ({
+                                    ...current,
+                                    category:
+                                      String(
+                                        category.id
+                                      ),
+                                  })
+                                );
+
+                                setCategoryDropdownOpen(
+                                  false
+                                );
+
+                                setCategorySearch("");
+
+                                removeFieldError(
+                                  "category"
+                                );
+                              }}
+                            >
+                              {category.name}
+                            </button>
+                          )
+                        )}
+
+                        {filteredCategories.length === 0 && (
+                          <div className="vendor-dropdown-empty">
+                            No categories found
+                          </div>
+                        )}
+                      </div>
+
+                    </div>
+                  )}
                 </div>
 
                 {categoryError && (
@@ -461,9 +541,8 @@ export default function VendorRegistration() {
               <div className="vendor-form-group">
                 <label htmlFor="location">Business pincode</label>
                 <div
-                  className={`vendor-input-shell ${
-                    errors.location ? "invalid" : ""
-                  }`}
+                  className={`vendor-input-shell ${errors.location ? "invalid" : ""
+                    }`}
                 >
                   <FiMapPin />
                   <input
